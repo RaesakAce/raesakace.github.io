@@ -17,6 +17,7 @@ export type Buzz = {
   time: number;
   error: number;
 };
+export type Touch = Omit<Buzz, "time" | "error">;
 export type Entry = { id?: string; at: number; text: string };
 export type Game = {
   code: string;
@@ -39,7 +40,8 @@ export type Session = {
   name: string;
   token: string;
   keys: Record<string, string>;
-  pending?: Buzz;
+  pending?: Touch | Buzz;
+  receipts?: Record<string, Touch & { arrived: number }>;
   savedAt?: number;
 };
 export const now = () => performance.timeOrigin + performance.now();

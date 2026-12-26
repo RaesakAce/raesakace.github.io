@@ -48,7 +48,7 @@ const codeFromLink = () =>
     .slice(0, 5) || "";
 const Logo = () => (
   <div className="logo">
-    MartiGiochi<span>!</span>
+    martiGiochi<span>!</span>
   </div>
 );
 function Home({ start }: { start: (s: Session) => void }) {
@@ -74,7 +74,6 @@ function Home({ start }: { start: (s: Session) => void }) {
       <section className="cover">
         <Buzzer />
         <Logo />
-        <p>Il quiz tra amici. Chi preme per primo?</p>
       </section>
       <section className="entry">
         {resume && (
@@ -139,13 +138,18 @@ function Home({ start }: { start: (s: Session) => void }) {
     </main>
   );
 }
-function Queue({ g }: { g: Game }) {
+function Queue({ g, waiting }: { g: Game; waiting: string[] }) {
   return (
     <section className="card list">
       <h2>
         <Clock3 /> Prenotazioni <small>{g.queue.length}</small>
       </h2>
-      {!g.queue.length && (
+      {waiting.length > 0 && (
+        <p role="status" className="note">
+          Tocchi in sincronizzazione · {waiting.join(", ")}
+        </p>
+      )}
+      {!g.queue.length && !waiting.length && (
         <div className="empty">
           <Radio />
           {g.open
@@ -306,7 +310,9 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
     [tab, setTab] = useState("queue");
   const mine = g.queue.find((b) => b.player === l.s.id);
   const me = g.players.find((p) => p.id === l.s.id);
-  const can = l.ready && g.open && !mine && !l.pending && !l.message;
+  const can = l.canBuzz;
+  const touch = l.pending ?? mine;
+  const waiting = g.players.filter((p) => l.s.receipts?.[p.id]).map((p) => p.name);
   const offline =
     !guest &&
     !l.demo &&
@@ -417,8 +423,8 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
           {guest ? (
             <section className="card pad">
               <div className="between">
-                <b>{me?.name || l.s.name}</b>
-                <b>{me?.score ?? 0} pt</b>
+                <b className="player-name">{me?.name || l.s.name}</b>
+                <b className="player-score">{me?.score ?? 0} pt</b>
               </div>
               <button
                 className={"bigbuzz " + (mine ? "hit" : "")}
@@ -446,15 +452,11 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
               </button>
               <p role="status">
                 {l.message ||
-                  (l.pending
-                    ? "Tocco locale · " + clock(l.pending.local)
-                    : !l.ready
-                      ? l.state
-                      : mine
-                        ? "Tocco locale · " + clock(mine.local)
-                        : g.open
-                          ? "Turno " + g.round + " · Buzzer aperto"
-                          : "Il buzzer è chiuso")}
+                  (touch
+                    ? "Tocco locale · " + clock(touch.local)
+                    : g.open
+                      ? "Turno " + g.round + " · Buzzer aperto"
+                      : "Il buzzer è chiuso")}
               </p>
             </section>
           ) : (
@@ -480,9 +482,11 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
               <p className="note">
                 {g.open
                   ? "Chiudi per fermare le prenotazioni e lanciare il dado."
-                  : g.round
-                    ? "Riaprendo parti con una nuova coda. I punti restano."
-                    : "Leggi la domanda e apri quando vuoi dare il via."}
+                  : waiting.length
+                    ? "Attendi la sincronizzazione dei tocchi prima di riaprire."
+                    : g.round
+                      ? "Riaprendo parti con una nuova coda. I punti restano."
+                      : "Leggi la domanda e apri quando vuoi dare il via."}
               </p>
               {l.demo && g.open && (
                 <div className="demo">
@@ -523,7 +527,7 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
             </button>
           </nav>
           <div className={tab === "queue" ? "" : "hide"}>
-            <Queue g={g} />
+            <Queue g={g} waiting={waiting} />
           </div>
           <div className={tab === "scores" ? "" : "hide"}>
             <Scores l={l} />

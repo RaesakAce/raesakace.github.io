@@ -34,6 +34,6 @@ for (const [name, path] of licenses) {
       fs.readFileSync("node_modules/" + path, "utf8"),
   );
 }
-fs.writeFileSync("MartiGiochi.html", html);
+fs.writeFileSync("martiGiochi.html", html);
 const notice = asset("NOTICE.txt").replaceAll("--", "- -");
-fs.appendFileSync("MartiGiochi.html", "\n<!--\n" + notice + "\n-->\n");
+fs.appendFileSync("martiGiochi.html", "\n<!--\n" + notice + "\n-->\n");

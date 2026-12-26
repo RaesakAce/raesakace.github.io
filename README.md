@@ -1,27 +1,28 @@
-# MartiGiochi!
+# martiGiochi!
 
 Quiz a voce con un presentatore e fino a 12 giocatori. Il telefono del presentatore conserva lo stato ufficiale. Nessuna domanda da caricare e nessun account.
 
-**Per giocare dal telefono, apri [MartiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
+**Per giocare dal telefono, apri [martiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
 
 ## Per provare subito
 
-Dopo la build, apri `MartiGiochi.html` in un browser e premi **Prova in solitaria**. Nella demo puoi simulare i tocchi di quattro persone dopo aver aperto il buzzer. La demo funziona anche senza Internet e non conserva i punti.
+Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitaria**. Nella demo puoi simulare i tocchi di quattro persone dopo aver aperto il buzzer. La demo funziona anche senza Internet e non conserva i punti.
 
 ## Per giocare sui telefoni
 
-1. Pubblica il contenuto di dist su GitHub Pages mantenendo index.html e assets nella stessa posizione relativa. In alternativa carica il solo `MartiGiochi.html` rinominato index.html nella cartella pubblicata. Servono HTTPS e Internet. Un QR generato da un file locale non è condivisibile.
+1. Pubblica il contenuto di dist su GitHub Pages mantenendo index.html e assets nella stessa posizione relativa. In alternativa carica il solo `martiGiochi.html` rinominato index.html nella cartella pubblicata. Servono HTTPS e Internet. Un QR generato da un file locale non è condivisibile.
 2. Dal telefono del presentatore apri il sito e premi **Crea stanza**. Aspetta “Stanza attiva”. Tocca il codice per mostrare il QR o copiare il link. I giocatori possono anche inserire codice e nome dalla pagina iniziale.
 3. Controlla le connessioni con l’icona del segnale e fai un giro di prova. Tieni il telefono dell’admin in primo piano e, se possibile, in carica.
 4. Premi **Lancia** a buzzer chiuso. Le sei facce equiprobabili sono Normale, Normale, Normale, 1 v 1, Jolly e Tutti contro tutti. Il risultato è visibile a tutti. Il presentatore sceglie chi risponde e quanti punti assegnare. Può anche mantenere la modalità per più turni.
-5. Leggi la domanda e premi **Apri buzzer**. Ogni giocatore può prenotarsi una volta. Il primo tocco non blocca gli altri. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per eventuali tocchi in transito. Ogni riapertura inizia un nuovo turno e svuota la coda.
+5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura inizia un nuovo turno e cancella anche i tocchi ancora in attesa.
 6. In **Punti** usa + e − per modificare il punteggio di un punto per tocco, anche sotto zero. La cronologia mostra gli ultimi 150 eventi.
 
 ## Recupero e precisione
 
 - Dati locali in IndexedDB con ripiego su localStorage anche se falliscono letture o transazioni. Le modifiche dell’admin e i tocchi in attesa di conferma hanno una copia immediata usata al ripristino. Riapri nello stesso browser e sullo stesso sito, quindi premi **Riprendi**. La home propone l’ultima sessione. Eliminare i dati del sito o chiudere una sessione privata può cancellarla. Evita più schede per la stessa persona.
 - Heartbeat ogni 2 s, avviso dopo 4 s e tentativo di riconnessione dopo 8 s. Dopo il riavvio dell’admin la coda resta visibile e il buzzer si chiude. La ripresa richiede che il codice sia di nuovo disponibile sul servizio di segnalazione. Se il dispositivo del presentatore è perso definitivamente non c’è subentro automatico.
-- Il tempo di pressione rilevato dal browser viene corretto con scambi di andata e ritorno. Servono tre misure recenti. Si usa il campione più rapido degli ultimi tre e si azzerano le misure dopo risveglio, cambio rete segnalato o discontinuità rilevata. Il margine indicato è orientativo e non misura il ritardo del touchscreen. L’ordine può cambiare se arriva un messaggio precedente. Le sovrapposizioni sono segnalate al presentatore, che decide come gestirle.
+- Il telefono salva subito l’ora del tocco. A sincronizzazione completata usa la misura più rapida delle ultime tre per correggerla. Durante la sincronizzazione invia il tocco insieme a una richiesta di misura e usa la prima risposta valida per calcolare l’ora corretta. Se il primo messaggio arriva entro 500 ms dalla chiusura, la correzione può arrivare anche dopo, nello stesso turno. Il presentatore vede i nomi in attesa nella coda.
+- Le misure si azzerano dopo risveglio, cambio rete segnalato o discontinuità rilevata. Il margine indicato è orientativo e non misura il ritardo del touchscreen. L’ordine può cambiare se arriva un tocco precedente. Il presentatore decide come gestire le sovrapposizioni segnalate.
 - I dati viaggiano via WebRTC. PeerJS 1.5.5 è incluso nella build e nel file HTML autonomo. PeerJS Cloud gestisce il contatto iniziale e i server STUN di Google e Cloudflare aiutano a trovare la connessione. Non è configurato un relay TURN. Certi operatori, hotspot, VPN e reti isolate possono impedire il collegamento. Provare una rete diversa. Pensato per persone di fiducia.
 - Il giocatore ritenta lo stesso evento dopo circa 130 e 300 ms. La coda o l’ACK confermano il tocco. Una revisione mancante provoca la richiesta di una copia completa; gli aggiornamenti ordinari trasmettono solo lo stato modificato e una voce di cronologia.
 - Il codice stanza è un invito. Evita informazioni personali e non diffonderlo pubblicamente.
@@ -36,13 +37,13 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 
 ## Pubblicazione su GitHub Pages
 
-Il sito usa la radice di `gh-pages` per Riichi. Il workflow MartiGiochi verifica ogni push su `martigiochi`. Per pubblicare la versione scelta, esegui questi comandi sul branch `martigiochi`, dopo aver committato i sorgenti.
+Il sito usa la radice di `gh-pages` per Riichi. Il workflow martiGiochi verifica ogni push su `martigiochi`. Per pubblicare la versione scelta, esegui questi comandi sul branch `martigiochi`, dopo aver committato i sorgenti.
 
 ```sh
-git commit --allow-empty -m "Pubblica MartiGiochi"
+git commit --allow-empty -m "Pubblica martiGiochi"
 git push origin martigiochi
 ```
 
 Il messaggio del commit in cima al push deve corrispondere esattamente. Dopo i test il job **pubblica** aggiorna il solo file `martigiochi/index.html` su `gh-pages`, richiede una build Pages e confronta la copia online con quella testata. Un conflitto con un aggiornamento contemporaneo interrompe il push. La destinazione è [git.raesak.cloud/martigiochi/](https://git.raesak.cloud/martigiochi/).
 
-Il workflow di Riichi ricostruisce la radice di `gh-pages` e un suo deploy può rimuovere la sottocartella. In quel caso ripeti il rilascio di MartiGiochi. Il pulsante **Run workflow** richiede che il workflow sia presente anche sul branch predefinito `master`. Il rilascio tramite commit funziona dal solo branch di lavoro.
+Il workflow di Riichi ricostruisce la radice di `gh-pages` e un suo deploy può rimuovere la sottocartella. In quel caso ripeti il rilascio di martiGiochi. Il pulsante **Run workflow** richiede che il workflow sia presente anche sul branch predefinito `master`. Il rilascio tramite commit funziona dal solo branch di lavoro.

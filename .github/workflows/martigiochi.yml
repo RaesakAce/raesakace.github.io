@@ -1,4 +1,4 @@
-name: MartiGiochi
+name: martiGiochi
 
 on:
   push:
@@ -22,11 +22,11 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: martigiochi
-          path: MartiGiochi.html
+          path: martiGiochi.html
 
   pubblica:
     needs: verifica
-    if: github.ref == 'refs/heads/martigiochi' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Pubblica MartiGiochi')
+    if: github.ref == 'refs/heads/martigiochi' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Pubblica martiGiochi')
     runs-on: ubuntu-latest
     concurrency: martigiochi-pages
     permissions:
@@ -40,15 +40,15 @@ jobs:
         with:
           name: martigiochi
           path: ${{ runner.temp }}/release
-      - name: Aggiorna la pagina di MartiGiochi
+      - name: Aggiorna la pagina di martiGiochi
         run: |
           mkdir -p martigiochi
-          cp "$RUNNER_TEMP/release/MartiGiochi.html" martigiochi/index.html
+          cp "$RUNNER_TEMP/release/martiGiochi.html" martigiochi/index.html
           git add -- martigiochi/index.html
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "MartiGiochi ${GITHUB_SHA}"
+            git commit -m "martiGiochi ${GITHUB_SHA}"
             git push origin HEAD:gh-pages
           fi
       - name: Richiedi la build Pages e verifica la versione pubblicata

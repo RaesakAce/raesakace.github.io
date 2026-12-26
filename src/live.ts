@@ -2,6 +2,8 @@ import {
   now,
   admit,
   receive,
+  graceMs,
+  type Touch,
   record,
   toggle,
   uid,
@@ -81,6 +83,19 @@ export class Live {
   get pending() {
     return this.s.pending;
   }
+  private get uncorrected() {
+    return this.pending && !("time" in this.pending) ? this.pending : undefined;
+  }
+  get canBuzz() {
+    return (
+      this.guest &&
+      !this.retired &&
+      this.g.open &&
+      !this.pending &&
+      !this.message &&
+      !this.g.queue.some((b) => b.player === this.s.id)
+    );
+  }
   get best() {
     return this.clock.best();
   }
@@ -102,6 +117,14 @@ export class Live {
     const update =
       this.g.rev === this.published + 1 ? updateFor(this.g, buzz) : undefined;
     this.published = this.g.rev;
+    // A new round supersedes all outstanding reservations together.
+    if (
+      this.s.receipts &&
+      Object.values(this.s.receipts).some(
+        (t) => t.round !== this.g.round || t.roundId !== this.g.roundId,
+      )
+    )
+      this.s.receipts = undefined;
     if (changed) this.persist(true);
     for (const c of this.links.values()) {
       if (c === newcomer || (changed && !update)) this.snapshot(c);
@@ -291,6 +314,26 @@ export class Live {
       }
     }
   }
+  // Reserve the first arrival while the guest measures the clock offset.
+  // Keep this on the host so a refresh or a lost pong cannot move the deadline.
+  private reserve(touch: Touch, id: string, arrived: number) {
+    if (
+      touch.round !== this.g.round ||
+      touch.roundId !== this.g.roundId ||
+      !this.g.round
+    )
+      return "Turno superato";
+    if (!touch.id || !Number.isFinite(touch.local)) return "Dati non validi";
+    const previous =
+      this.s.receipts?.[id] ?? this.g.queue.find((b) => b.player === id);
+    if (previous) return previous.id === touch.id ? "" : "Già prenotato";
+    if (!this.g.open && arrived > this.g.closed + graceMs) return "Fuori tempo";
+    this.s.receipts ??= {};
+    this.s.receipts[id] = { ...touch, player: id, arrived };
+    this.persist(true);
+    this.draw();
+    return "";
+  }
   accept(c: Link) {
     let id = "";
     const owner = this.peer;
@@ -323,13 +366,25 @@ export class Live {
       if (!id || this.links.get(id) !== c) return;
       if (m.type === "sync") this.snapshot(c);
       if (m.type === "ping") {
+        if (m.touch) {
+          const error = this.reserve(m.touch, id, t2);
+          if (error) return send(c, { type: "ack", id: m.touch.id, error });
+        }
         this.stats.set(id, { last: t2, rtt: m.rtt, error: m.error });
         send(c, { type: "pong", seq: m.seq, t2, t3: now(), rev: this.g.rev });
       }
       if (m.type === "buzz" && m.b) {
         const before = this.g.rev;
         const buzz: Buzz = { ...m.b, player: id };
-        const error = receive(this.g, buzz, t2);
+        const receipt = this.s.receipts?.[id];
+        const reserved =
+          receipt &&
+          receipt.id === buzz.id &&
+          receipt.roundId === buzz.roundId &&
+          receipt.round === buzz.round &&
+          receipt.local === buzz.local;
+        const error = receive(this.g, buzz, reserved ? receipt.arrived : t2);
+        if (reserved) delete this.s.receipts![id];
         // ACK before disk I/O or fan-out. The queue also serves as a receipt.
         send(c, { type: "ack", id: buzz.id, error });
         if (error === "Fuori tempo")
@@ -400,6 +455,8 @@ export class Live {
       if (m.type === "pong") {
         if (!this.clock.reply(m.seq, m.t2, m.t3, at)) return;
         this.last = at;
+        const touch = this.uncorrected;
+        if (touch) this.submit(touch);
         if (m.rev > this.g.rev) send(c, { type: "sync" });
       }
       if (m.type === "ack" && this.pending && this.pending.id === m.id) {
@@ -418,6 +475,7 @@ export class Live {
     send(this.host, {
       type: "ping",
       ...this.clock.probe(),
+      touch: this.uncorrected,
       rtt: v?.rtt,
       error: v ? uncertainty(v) : undefined,
     });
@@ -473,32 +531,31 @@ export class Live {
     const delay = [130, 170, 400][this.sends++] ?? 1000;
     this.retryBuzz = window.setTimeout(() => this.transmit(), delay);
     if (this.acknowledged) send(this.host, { type: "sync" });
-    else send(this.host, { type: "buzz", b: this.pending });
+    else if (this.uncorrected) this.ping();
+    else send(this.host, { type: "buzz", b: this.s.pending });
+  }
+  private submit(touch: Touch) {
+    const v = this.best;
+    this.s.pending = v
+      ? { ...touch, time: touch.local + v.offset, error: uncertainty(v) }
+      : touch;
+    this.persist(true);
+    this.transmit(true);
   }
   buzz(eventTime: number) {
-    const v = this.best;
-    if (
-      !v ||
-      !this.ready ||
-      this.pending ||
-      !this.g.open ||
-      this.message ||
-      this.g.queue.some((b) => b.player === this.s.id)
-    )
-      return;
+    if (!this.canBuzz) return;
     const local =
       eventTime > 1e12 ? eventTime : performance.timeOrigin + eventTime;
-    this.s.pending = {
+    // During resync, start a fresh measurement carrying the original touch.
+    // Only a reply to a probe sent after this press can finalize its timestamp.
+    if (!this.ready) this.clock.reset();
+    this.submit({
       id: uid(),
       round: this.g.round,
       roundId: this.g.roundId,
       player: this.s.id,
       local,
-      time: local + v.offset,
-      error: uncertainty(v),
-    };
-    this.persist(true);
-    this.transmit(true);
+    });
     this.draw();
   }
 }

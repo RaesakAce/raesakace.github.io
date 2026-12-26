@@ -61,6 +61,7 @@ h1,
 h2,
 .logo,
 .points,
+.player-score,
 .bigbuzz {
   font-family: "Arial Black", "Avenir Next", Arial, sans-serif;
   font-weight: 1000;
@@ -143,12 +144,6 @@ input[maxlength="5"] {
   color: var(--coral);
   -webkit-text-stroke: 0.035em var(--ink);
   margin-left: 0.04em;
-}
-.cover p {
-  font-size: clamp(15px, 1.8vw, 20px);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  margin: 19px 0;
 }
 .card,
 .btn,
@@ -447,6 +442,16 @@ nav {
 .pad {
   text-align: center;
 }
+.player-name {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.player-score {
+  font-size: clamp(28px, 8vw, 36px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0.06em var(--yellow);
+}
 .bigbuzz {
   display: flex;
   flex-direction: column;
@@ -553,10 +558,6 @@ nav {
   }
   .cover {
     padding: 0;
-  }
-  .cover p {
-    margin: 10px 0 4px;
-    font-size: 15px;
   }
   .art {
     width: clamp(145px, 26vh, 220px);

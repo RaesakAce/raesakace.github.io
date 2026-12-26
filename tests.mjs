@@ -230,15 +230,25 @@ class FakePeer extends EventEmitter {
     this.links.forEach((c) => c.close());
   }
 }
-const html = readFileSync("MartiGiochi.html", "utf8");
+const html = readFileSync("martiGiochi.html", "utf8");
+assert.match(html, /<title>martiGiochi!<\/title>/);
 assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/peerjs|<script[^>]+src=/i);
 assert.match(html, /=== PeerJS ===/);
 const script = html.match(/<script type="module">([\s\S]*)<\/script>/)[1];
 const pause = (ms = 25) => new Promise((resolve) => setTimeout(resolve, ms));
+async function waitFor(condition, label) {
+  const deadline = Date.now() + 5000;
+  while (!condition() && Date.now() < deadline) await pause();
+  assert.ok(condition(), label);
+}
+function session(app) {
+  return JSON.parse(app.win.localStorage.getItem("scatto-quiz-v1-/quiz/last"));
+}
 const windows = [];
 async function browser(query = "", storage = {}) {
   const win = new JSDOM('<div id="root"></div>', {
     runScripts: "outside-only",
+    pretendToBeVisual: true,
     url: "https://test.invalid/quiz/" + query,
   }).window;
   windows.push(win);
@@ -247,9 +257,10 @@ async function browser(query = "", storage = {}) {
   win.TextEncoder = TextEncoder;
   win.eval(script);
   const doc = win.document;
-  const deadline = Date.now() + 5000;
-  while (!doc.querySelector(".home") && Date.now() < deadline) await pause();
-  assert.ok(doc.querySelector(".home"), "La schermata iniziale deve essere pronta");
+  await waitFor(
+    () => doc.querySelector(".home"),
+    "La schermata iniziale deve essere pronta",
+  );
   const app = {
     win,
     doc,
@@ -280,6 +291,8 @@ async function browser(query = "", storage = {}) {
 }
 try {
   let admin = await browser();
+  assert.equal(admin.doc.querySelector(".logo").textContent, "martiGiochi!");
+  assert.doesNotMatch(admin.text(), /quiz tra amici/i);
   await admin.click("Prova in solitaria");
   await admin.click("Lancia");
   await admin.click("Apri buzzer");
@@ -295,6 +308,8 @@ try {
   await admin.click("Invita");
   assert.match(admin.doc.querySelector("img").src, /^data:image\/svg/);
   await admin.click("Chiudi pannello");
+  // Hold all clock replies until the turn is open on every phone.
+  deliver = (_, m) => (m.type === "pong" ? [] : [1]);
   const clients = await Promise.all(
     Array.from({ length: 12 }, async (_, i) => {
       const client = await browser("?stanza=" + code);
@@ -304,7 +319,81 @@ try {
       return client;
     }),
   );
-  await pause(1100);
+  await waitFor(
+    () => admin.doc.querySelectorAll(".points").length === 12,
+    "12 ingressi",
+  );
+  await admin.click("Apri buzzer");
+  await waitFor(
+    () => clients.every((c) => c.doc.querySelector(".bigbuzz:enabled")),
+    "Buzzer attivi senza campioni",
+  );
+  const slow = clients[0];
+  const originalOrigin = slow.win.performance.timeOrigin;
+  const skew = 2500;
+  Object.defineProperty(slow.win.performance, "timeOrigin", {
+    value: originalOrigin + skew,
+    configurable: true,
+  });
+  const press = new slow.win.PointerEvent("pointerdown", {
+    bubbles: true,
+    isPrimary: true,
+    button: 0,
+  });
+  const pressedAt = slow.win.performance.now();
+  Object.defineProperty(press, "timeStamp", { value: pressedAt });
+  const button = slow.doc.querySelector(".bigbuzz");
+  button.dispatchEvent(press);
+  button.click();
+  const raw = session(slow).pending;
+  assert.equal(raw.local, originalOrigin + skew + pressedAt);
+  assert.equal(raw.time, undefined);
+  await waitFor(
+    () => admin.text().includes("Tocchi in sincronizzazione · Nome0"),
+    "Ricezione del tocco",
+  );
+  const arrived = session(admin).receipts[raw.player].arrived;
+  assert.ok(slow.doc.querySelector(".bigbuzz:disabled"));
+  await pause(100);
+  await clients[1].click("Prenotati");
+  await admin.click("Chiudi buzzer");
+  await pause(550);
+  assert.equal(session(admin).receipts[raw.player].arrived, arrived);
+  assert.equal(session(admin).game.queue.length, 0);
+  let firstBuzz;
+  deliver = (_, msg) => {
+    if (msg.type === "buzz") firstBuzz ??= msg.b.id;
+    if (msg.type === "ping" && msg.touch?.id === raw.id && !firstBuzz)
+      return [];
+    return [1];
+  };
+  await waitFor(
+    () => admin.doc.querySelectorAll(".rank").length === 2,
+    "Correzione oltre la tolleranza",
+  );
+  const [corrected, later] = session(admin).game.queue;
+  assert.equal(firstBuzz, later.id);
+  assert.equal(corrected.id, raw.id);
+  assert.equal(corrected.local, raw.local);
+  assert.ok(
+    Math.abs(corrected.time - (raw.local - skew)) <= corrected.error + 2,
+  );
+  await waitFor(
+    () => slow.text().includes("Ricevuto"),
+    "Conferma dopo il sync",
+  );
+  assert.deepEqual(session(admin).receipts, {});
+  delete slow.win.performance.timeOrigin;
+  deliver = () => [1];
+  for (const client of clients)
+    client.win.dispatchEvent(new client.win.Event("online"));
+  await waitFor(
+    () => clients.every((c) => c.text().includes("Connesso")),
+    "Risincronizzazione",
+  );
+  console.log(
+    "OK · buzzer durante il sync, orologi sfalsati, ordine corretto dopo la chiusura",
+  );
   assert.equal(admin.doc.querySelectorAll(".points").length, 12);
   await admin.click("Apri buzzer");
   const hostPeer = peers.get("scatto-v1-" + code);
@@ -394,6 +483,58 @@ try {
   assert.match(clients[0].text(), /1 pt/);
   assert.match(clients[1].text(), /Connesso/);
   console.log("OK · host ripristinato, turno sospeso, QR generato");
+  await admin.click("Apri buzzer");
+  deliver = (_, msg) => (msg.type === "pong" ? [] : [1]);
+  const resuming = clients[2];
+  resuming.win.dispatchEvent(new resuming.win.Event("online"));
+  await resuming.click("Prenotati");
+  const savedTouch = session(resuming).pending;
+  assert.ok(savedTouch.id && savedTouch.time === undefined);
+  const savedGuest = { ...resuming.win.localStorage };
+  await admin.click("Chiudi buzzer");
+  await resuming.click("Esci");
+  await resuming.click("Esci");
+  resuming.win.close();
+  await pause(520);
+  deliver = () => [1];
+  clients[2] = await browser("", savedGuest);
+  await clients[2].click("Riprendi " + code + " · Nome2");
+  await waitFor(
+    () => clients[2].text().includes("Ricevuto"),
+    "Ripresa durante il sync",
+  );
+  const [restored] = session(admin).game.queue;
+  assert.equal(restored.local, savedTouch.local);
+  assert.equal(restored.id, savedTouch.id);
+  assert.ok(Number.isFinite(restored.time));
+  console.log(
+    "OK · tocco in sincronizzazione recuperato dopo refresh a buzzer chiuso",
+  );
+  await admin.click("Apri buzzer");
+  deliver = (_, msg) => (msg.type === "pong" ? [] : [1]);
+  const interrupted = clients[3];
+  interrupted.win.dispatchEvent(new interrupted.win.Event("online"));
+  await interrupted.click("Prenotati");
+  await waitFor(
+    () => admin.text().includes("Tocchi in sincronizzazione"),
+    "Tocco in attesa",
+  );
+  await admin.click("Chiudi buzzer");
+  await waitFor(() => admin.text().includes("Apri buzzer"), "Fine tolleranza");
+  await admin.click("Apri buzzer");
+  await waitFor(
+    () => interrupted.doc.querySelector(".bigbuzz:enabled"),
+    "Nuovo turno durante la sincronizzazione",
+  );
+  assert.equal(session(interrupted).pending, undefined);
+  assert.equal(session(admin).receipts, undefined);
+  deliver = () => [1];
+  await interrupted.click("Prenotati");
+  await waitFor(
+    () => interrupted.text().includes("Ricevuto"),
+    "Conferma nel nuovo turno",
+  );
+  assert.equal(session(admin).game.queue.length, 1);
   console.log(
     "OK · app compilata, demo, 12 giocatori simulati, buzzer, punti e rientro",
   );
