@@ -1,0 +1,68 @@
+name: MartiGiochi
+
+on:
+  push:
+    branches: [martigiochi]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: martigiochi
+          path: MartiGiochi.html
+
+  pubblica:
+    needs: verifica
+    if: github.ref == 'refs/heads/martigiochi' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Pubblica MartiGiochi')
+    runs-on: ubuntu-latest
+    concurrency: martigiochi-pages
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@v4
+        with:
+          name: martigiochi
+          path: ${{ runner.temp }}/release
+      - name: Aggiorna la pagina di MartiGiochi
+        run: |
+          mkdir -p martigiochi
+          cp "$RUNNER_TEMP/release/MartiGiochi.html" martigiochi/index.html
+          git add -- martigiochi/index.html
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "MartiGiochi ${GITHUB_SHA}"
+            git push origin HEAD:gh-pages
+          fi
+      - name: Richiedi la build Pages e verifica la versione pubblicata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          for attempt in {1..40}; do
+            if curl -fsSL --max-time 10 "${site%/}/martigiochi/index.html?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/online.html" &&
+               cmp -s martigiochi/index.html "$RUNNER_TEMP/online.html"; then
+              echo "Pubblicato su ${site%/}/martigiochi/" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1

@@ -1,0 +1,30 @@
+{
+  "name": "martigiochi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./ && node standalone.mjs",
+    "preview": "vite preview",
+    "test": "npm run build && node tests.mjs"
+  },
+  "dependencies": {
+    "idb": "7.1.1",
+    "lucide-react": "0.468.0",
+    "peerjs": "1.5.5",
+    "qrcode": "1.5.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/qrcode": "1.5.5",
+    "@types/react": "18.3.28",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.25.12",
+    "fake-indexeddb": "6.2.4",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3",
+    "vite": "6.4.6"
+  }
+}
