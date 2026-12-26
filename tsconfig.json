@@ -3,6 +3,7 @@
     "target": "ES2020",
     "lib": ["ES2021", "DOM"],
     "module": "ESNext",
+    "types": ["vite/client"],
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "strict": true,

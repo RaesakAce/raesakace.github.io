@@ -2,6 +2,8 @@
 
 Quiz a voce con un presentatore e fino a 12 giocatori. Il telefono del presentatore conserva lo stato ufficiale. Nessuna domanda da caricare e nessun account.
 
+**Per giocare dal telefono, apri [MartiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
+
 ## Per provare subito
 
 Dopo la build, apri `MartiGiochi.html` in un browser e premi **Prova in solitaria**. Nella demo puoi simulare i tocchi di quattro persone dopo aver aperto il buzzer. La demo funziona anche senza Internet e non conserva i punti.
@@ -30,7 +32,7 @@ Prova una prenotazione contemporanea su Wi-Fi e rete mobile, poi un cambio di re
 
 ## Sviluppo
 
-Con Node.js 20 o 22, esegui `npm ci`, poi `npm run dev`. Per la versione statica usa `npm run build`. Il comando `npm test` comprende compilazione TypeScript, build Vite, test di sincronizzazione e storage e una partita con 12 giocatori in jsdom. Il trasporto simulato perde e duplica messaggi, ritarda le consegne e riproduce un salto di revisione, una replica obsoleta, la perdita del signaling e il recupero di un tocco dopo refresh.
+Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), esegui `npm ci`, poi `npm run dev`. Per la versione statica usa `npm run build`. Il comando `npm test` comprende compilazione TypeScript, build Vite, test di sincronizzazione e storage e una partita con 12 giocatori in jsdom. Il trasporto simulato perde e duplica messaggi, ritarda le consegne e riproduce un salto di revisione, una replica obsoleta, la perdita del signaling e il recupero di un tocco dopo refresh.
 
 ## Pubblicazione su GitHub Pages
 

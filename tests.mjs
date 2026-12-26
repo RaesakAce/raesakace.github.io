@@ -246,8 +246,10 @@ async function browser(query = "", storage = {}) {
   win.Peer = FakePeer;
   win.TextEncoder = TextEncoder;
   win.eval(script);
-  await pause();
   const doc = win.document;
+  const deadline = Date.now() + 5000;
+  while (!doc.querySelector(".home") && Date.now() < deadline) await pause();
+  assert.ok(doc.querySelector(".home"), "La schermata iniziale deve essere pronta");
   const app = {
     win,
     doc,
@@ -266,6 +268,7 @@ async function browser(query = "", storage = {}) {
     },
     write: (value) => {
       const input = doc.querySelector('input[maxlength="18"]');
+      assert.ok(input, doc.body.innerHTML.slice(-2400));
       Object.getOwnPropertyDescriptor(
         win.HTMLInputElement.prototype,
         "value",
