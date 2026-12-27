@@ -1,0 +1,38 @@
+import type { Buzz, Game, Touch } from "./game";
+import type { Link } from "./peer";
+import type { Update } from "./replica";
+
+// The game is shared. Session keys, pending touches and relay credentials stay
+// on the device that owns them. A hello identifies only the joining player.
+export type PlayerMessage =
+  | { type: "hello"; id: string; token: string; name: string }
+  | { type: "sync" }
+  | {
+      type: "ping";
+      seq: number;
+      t1: number;
+      touch?: Touch;
+      rtt?: number;
+      error?: number;
+    }
+  | { type: "buzz"; b: Buzz };
+
+export type HostMessage =
+  | { type: "reject"; error: string }
+  | { type: "game"; game: Game }
+  | Update
+  | { type: "resync" }
+  | { type: "pong"; seq: number; t2: number; t3: number; rev: number }
+  | { type: "ack"; id: string; error: string };
+
+export function send(
+  link: Link | undefined,
+  message: PlayerMessage | HostMessage,
+) {
+  if (!link?.open) return;
+  try {
+    link.send(message);
+  } catch {
+    link.close();
+  }
+}

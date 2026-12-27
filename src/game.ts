@@ -6,7 +6,12 @@ export const faces = [
   "Jolly",
   "Tutti contro tutti",
 ] as const;
+// Only the first arrival must meet this deadline. A clock correction can
+// complete later if the host still has the same round and its receipt.
 export const graceMs = 500;
+export const maxPlayers = 12;
+export const historyLimit = 150;
+
 export type Player = { id: string; name: string; score: number };
 export type Buzz = {
   id: string;
@@ -33,6 +38,7 @@ export type Game = {
   queue: Buzz[];
   history: Entry[];
 };
+// Only Game is replicated. Session also holds private data needed to resume.
 export type Session = {
   role: "host" | "guest" | "demo";
   game: Game;
@@ -98,7 +104,7 @@ export function create(
 export function record(g: Game, text: string) {
   g.rev++;
   g.history.unshift({ id: uid(), text, at: now() });
-  g.history.length = Math.min(150, g.history.length);
+  g.history.length = Math.min(historyLimit, g.history.length);
 }
 export function admit(s: Session, id: string, token: string, name: string) {
   if (
@@ -112,7 +118,8 @@ export function admit(s: Session, id: string, token: string, name: string) {
   if (s.keys[id])
     return s.keys[id] === token ? "" : "Identità non riconosciuta.";
   const g = s.game;
-  if (g.players.length >= 12) return "Stanza piena. Massimo 12 giocatori.";
+  if (g.players.length >= maxPlayers)
+    return `Stanza piena. Massimo ${maxPlayers} giocatori.`;
   if (g.players.some((p) => p.name.toLowerCase() === name.trim().toLowerCase()))
     return "Nome già in uso. Scegline un altro.";
   s.keys[id] = token;

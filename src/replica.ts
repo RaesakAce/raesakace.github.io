@@ -1,4 +1,4 @@
-import type { Buzz, Game, Entry } from "./game";
+import { historyLimit, type Buzz, type Game, type Entry } from "./game";
 
 export type Update = {
   type: "update";
@@ -17,7 +17,7 @@ export function updateFor(game: Game, buzz?: Buzz): Update {
 
 export function applyUpdate(game: Game, update: Update): Game | undefined {
   if (update.rev !== game.rev + 1) return;
-  const history = [update.entry, ...game.history].slice(0, 150);
+  const history = [update.entry, ...game.history].slice(0, historyLimit);
   if ("state" in update) {
     if (update.state.code !== game.code || update.state.rev !== update.rev)
       return;

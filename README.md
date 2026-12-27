@@ -19,9 +19,9 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 
 ## Recupero e precisione
 
-- Dati locali in IndexedDB con ripiego su localStorage anche se falliscono letture o transazioni. Le modifiche dell’admin e i tocchi in attesa di conferma hanno una copia immediata usata al ripristino. Riapri nello stesso browser e sullo stesso sito, quindi premi **Riprendi**. La home propone l’ultima sessione. Eliminare i dati del sito o chiudere una sessione privata può cancellarla. Evita più schede per la stessa persona.
+- Dati locali in IndexedDB con ripiego su localStorage anche se falliscono letture o transazioni. Le modifiche dell’admin e i tocchi in attesa di conferma hanno una copia immediata usata al ripristino. Riapri nello stesso browser e sullo stesso sito, quindi premi **Riprendi**. La home propone l’ultima sessione. Un tentativo di ingresso rifiutato lascia disponibile la sessione precedente. Eliminare i dati del sito o chiudere una sessione privata può cancellarla. Evita più schede per la stessa persona.
 - Heartbeat ogni 2 s, avviso dopo 4 s e tentativo di riconnessione dopo 8 s. Dopo il riavvio dell’admin la coda resta visibile e il buzzer si chiude. La ripresa richiede che il codice sia di nuovo disponibile sul servizio di segnalazione. Se il dispositivo del presentatore è perso definitivamente non c’è subentro automatico.
-- Il telefono salva subito l’ora del tocco. A sincronizzazione completata usa la misura più rapida delle ultime tre per correggerla. Durante la sincronizzazione invia il tocco insieme a una richiesta di misura e usa la prima risposta valida per calcolare l’ora corretta. Se il primo messaggio arriva entro 500 ms dalla chiusura, la correzione può arrivare anche dopo, nello stesso turno. Il presentatore vede i nomi in attesa nella coda.
+- Il telefono salva subito l’ora del tocco. A sincronizzazione completata usa la misura più rapida delle ultime tre per correggerla. Durante la sincronizzazione invia il tocco insieme a una richiesta di misura e usa la prima risposta valida per calcolare l’ora corretta. Se il primo messaggio arriva entro 500 ms dalla chiusura, la correzione può arrivare anche dopo, nello stesso turno. Il presentatore vede i nomi in attesa nella coda. Se il primo messaggio arriva più di 500 ms dopo la chiusura, il tocco viene escluso anche se il giocatore aveva premuto in tempo. Su reti molto lente conviene lasciare il buzzer aperto qualche istante in più.
 - Le misure si azzerano dopo risveglio, cambio rete segnalato o discontinuità rilevata. Il margine indicato è orientativo e non misura il ritardo del touchscreen. L’ordine può cambiare se arriva un tocco precedente. Il presentatore decide come gestire le sovrapposizioni segnalate.
 - I dati viaggiano via WebRTC. PeerJS 1.5.5 è incluso nella build e nel file HTML autonomo. PeerJS Cloud gestisce il contatto iniziale e i server STUN di Google e Cloudflare aiutano a trovare la connessione. Il browser può usare Cloudflare TURN se la rete impedisce la connessione diretta. Serve comunque raggiungere il servizio di segnalazione.
 - Il giocatore ritenta lo stesso evento dopo circa 130 e 300 ms. La coda o l’ACK confermano il tocco. Una revisione mancante provoca la richiesta di una copia completa; gli aggiornamenti ordinari trasmettono solo lo stato modificato e una voce di cronologia.
@@ -50,6 +50,21 @@ Prova una prenotazione contemporanea su Wi-Fi e rete mobile, poi un cambio di re
 ## Sviluppo
 
 Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), esegui `npm ci`, poi `npm run dev`. Per la versione statica usa `npm run build`. Il comando `npm test` comprende compilazione TypeScript, build Vite, test di sincronizzazione e storage e una partita con 12 giocatori in jsdom. Il trasporto simulato perde e duplica messaggi, ritarda le consegne e riproduce un salto di revisione, una replica obsoleta, la perdita del signaling e il recupero di un tocco dopo refresh.
+
+### Mappa del codice
+
+| Area | File | Responsabilità |
+| --- | --- | --- |
+| Interfaccia | `src/main.tsx`, `src/ui/`, `src/styles/` | Avvio e chiusura della sessione, schermate e stili |
+| Partita | `src/game.ts`, `src/replica.ts` | Regole, coda, punteggi, cronologia e aggiornamenti incrementali |
+| Presentatore | `src/host.ts` | Ingressi, sostituzione dei canali, prima ricezione dei tocchi e conferme |
+| Comunicazione | `src/live.ts`, `src/protocol.ts`, `src/peer.ts` | Ciclo della connessione, tipi dei messaggi, ritrasmissioni e recupero del signaling |
+| Tempo e salvataggi | `src/sync.ts`, `src/storage.ts` | Stima dello scarto tra orologi e recupero della sessione |
+| TURN | `src/relay.ts`, `src/route.ts`, `worker/` | Accesso privato, inviti temporanei e rilevamento del percorso effettivo |
+
+Il presentatore condivide solo `Game`. L’identità, i dati per il rientro e le ricevute in attesa restano nella `Session` locale. Il relay gestisce le proprie credenziali separatamente. Per mantenere la compatibilità con le stanze esistenti, conserva i prefissi di PeerJS e del database quando cambi l’interfaccia.
+
+I test in `tests/` coprono regole, replica, salvataggi, rientro e connessioni. Per ripetere una prova specifica, ad esempio quella del rientro, usa `node --test tests/resume.test.mjs`. I test che aprono l’interfaccia usano `martiGiochi.html` e richiedono una build aggiornata. I test del Worker usano risposte simulate e si eseguono anche senza account Cloudflare. Modifica i sorgenti e rigenera con `npm run build` sia `dist/` sia il file autonomo.
 
 ## Pubblicazione su GitHub Pages
 

@@ -1,0 +1,142 @@
+@media (max-width: 760px) {
+  .home,
+  .room {
+    max-width: 475px;
+  }
+  .home {
+    grid-template-columns: 100%;
+    gap: 16px;
+    justify-content: center;
+    align-content: center;
+    padding: 20px 0;
+  }
+  .cover {
+    padding: 0;
+  }
+  .art {
+    width: clamp(145px, 26vh, 220px);
+    margin: 0 auto;
+  }
+  .room {
+    padding-top: 16px;
+  }
+  .dashboard {
+    grid-template-columns: 100%;
+    gap: 18px;
+  }
+  .controls,
+  .boards {
+    gap: 15px;
+  }
+  nav {
+    display: flex;
+    gap: 3px;
+    background: #ebe6fb;
+    border: 2px solid;
+    border-radius: 14px;
+    box-shadow: none;
+    padding: 4px;
+  }
+  nav button {
+    flex: 1;
+    min-height: 40px;
+    border-radius: 10px;
+  }
+  nav .active {
+    color: white;
+    background: var(--ink);
+  }
+  .hide {
+    display: none;
+  }
+  header .logo {
+    font-size: clamp(20px, 16vw - 31px, 41px);
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tools .square {
+    min-width: 36px;
+    height: 38px;
+    padding: 5px;
+  }
+  .strip {
+    margin: 17px 0;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .strip b {
+    font-size: 17px;
+  }
+  .card {
+    padding: 16px;
+    border-radius: 17px;
+    box-shadow: 3px 4px 0 var(--ink);
+  }
+  .dice {
+    min-height: 86px;
+    padding: 11px;
+    gap: 9px;
+  }
+  .dice svg:first-child {
+    max-width: 52px;
+  }
+  .dice h2 {
+    font-size: 20px;
+  }
+  .dice .btn {
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .dice .btn svg {
+    width: 19px;
+  }
+  .switch .btn {
+    margin-top: 13px;
+    min-height: 54px;
+  }
+  .note {
+    font-size: 13px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  .row {
+    gap: 7px;
+  }
+  .plain {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .dice .btn svg,
+  .strip button svg {
+    display: none;
+  }
+  .dice h2 {
+    font-size: 18px;
+  }
+  .tools .square {
+    min-width: 33px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .times,
+  .gap {
+    font-size: 12px;
+  }
+  .row .square {
+    min-width: 38px;
+  }
+  .rank {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
