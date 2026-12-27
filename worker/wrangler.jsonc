@@ -1,0 +1,14 @@
+{
+  "name": "martigiochi-turn",
+  "main": "index.mjs",
+  "compatibility_date": "2026-02-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "ISSUANCE",
+      "namespace_id": "438161",
+      "simple": { "limit": 40, "period": 60 }
+    }
+  ]
+}

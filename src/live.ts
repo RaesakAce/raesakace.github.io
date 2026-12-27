@@ -11,6 +11,7 @@ import {
   type Session,
   type Buzz,
 } from "./game";
+import { Relay } from "./relay";
 import { loadPeer, type Peer, type Link } from "./peer";
 import { save } from "./storage";
 import { applyUpdate, updateFor } from "./replica";
@@ -35,6 +36,7 @@ const send = (c: Link | undefined, m: unknown) => {
 };
 
 export class Live {
+  relay = new Relay();
   peer?: Peer;
   links = new Map<string, Link>();
   stats = new Map<string, Stats>();
@@ -209,7 +211,8 @@ export class Live {
     if (this.retired) return;
     this.started = now();
     try {
-      const PeerJS = await loadPeer();
+      const PeerJS = loadPeer();
+      await this.relay.prepare(this.g.code, this.guest);
       if (this.retired || this.reconnect || this.peer) return;
       const target = "scatto-v1-" + this.g.code;
       const p = (this.peer = new PeerJS(
@@ -220,6 +223,7 @@ export class Live {
             iceServers: [
               { urls: "stun:stun.l.google.com:19302" },
               { urls: "stun:stun.cloudflare.com:3478" },
+              ...this.relay.servers,
             ],
           },
         },

@@ -1,6 +1,6 @@
 # martiGiochi!
 
-Quiz a voce con un presentatore e fino a 12 giocatori. Il telefono del presentatore conserva lo stato ufficiale. Nessuna domanda da caricare e nessun account.
+Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Nessuna domanda da caricare e nessun account.
 
 **Per giocare dal telefono, apri [martiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
 
@@ -23,9 +23,25 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 - Heartbeat ogni 2 s, avviso dopo 4 s e tentativo di riconnessione dopo 8 s. Dopo il riavvio dell’admin la coda resta visibile e il buzzer si chiude. La ripresa richiede che il codice sia di nuovo disponibile sul servizio di segnalazione. Se il dispositivo del presentatore è perso definitivamente non c’è subentro automatico.
 - Il telefono salva subito l’ora del tocco. A sincronizzazione completata usa la misura più rapida delle ultime tre per correggerla. Durante la sincronizzazione invia il tocco insieme a una richiesta di misura e usa la prima risposta valida per calcolare l’ora corretta. Se il primo messaggio arriva entro 500 ms dalla chiusura, la correzione può arrivare anche dopo, nello stesso turno. Il presentatore vede i nomi in attesa nella coda.
 - Le misure si azzerano dopo risveglio, cambio rete segnalato o discontinuità rilevata. Il margine indicato è orientativo e non misura il ritardo del touchscreen. L’ordine può cambiare se arriva un tocco precedente. Il presentatore decide come gestire le sovrapposizioni segnalate.
-- I dati viaggiano via WebRTC. PeerJS 1.5.5 è incluso nella build e nel file HTML autonomo. PeerJS Cloud gestisce il contatto iniziale e i server STUN di Google e Cloudflare aiutano a trovare la connessione. Non è configurato un relay TURN. Certi operatori, hotspot, VPN e reti isolate possono impedire il collegamento. Provare una rete diversa. Pensato per persone di fiducia.
+- I dati viaggiano via WebRTC. PeerJS 1.5.5 è incluso nella build e nel file HTML autonomo. PeerJS Cloud gestisce il contatto iniziale e i server STUN di Google e Cloudflare aiutano a trovare la connessione. Il browser può usare Cloudflare TURN se la rete impedisce la connessione diretta. Serve comunque raggiungere il servizio di segnalazione.
 - Il giocatore ritenta lo stesso evento dopo circa 130 e 300 ms. La coda o l’ACK confermano il tocco. Una revisione mancante provoca la richiesta di una copia completa; gli aggiornamenti ordinari trasmettono solo lo stato modificato e una voce di cronologia.
 - Il codice stanza è un invito. Evita informazioni personali e non diffonderlo pubblicamente.
+
+## Giocare con hotspot o reti mobili
+
+Sul tablet del presentatore inquadra una volta il **QR privato di attivazione** e aprilo nel browser con cui giocherai. Attendi “Relay abilitato su questo dispositivo”. Poi usa **Crea stanza** come sempre. Il pulsante **Rimuovi** cancella l’accesso da quel browser. Se cancelli i dati del sito o cambi browser dovrai scansionare di nuovo il QR.
+
+Mostra agli amici soltanto il **QR della stanza** o copia il link dalla finestra **Invita**. Il giocatore inserisce il nome come al solito. Il QR e il link permettono a entrambi i dispositivi di usare TURN. Con il solo codice manuale il giocatore può ancora raggiungere il relay del presentatore, ma sulle reti più restrittive conviene usare il link. **Stato rete** indica se il relay è disponibile, anche quando il browser ha scelto un percorso diretto.
+
+Il sito resta utilizzabile senza attivazione. Se il Worker è irraggiungibile l’app prova il collegamento diretto. Se il presentatore vede l’avviso di relay non disponibile, può riprendere la stanza dopo aver ripristinato la connessione. Per partite oltre 12 ore riprendi la stanza e condividi il nuovo link.
+
+### Accesso e gestione
+
+- Il QR privato è riutilizzabile. Conservalo come una password. Il browser rimuove il frammento dall’indirizzo e salva l’accesso in localStorage. Usa solo dispositivi e pagine fidate sullo stesso dominio. Il QR non contiene la chiave API di Cloudflare.
+- Il Worker verifica il presentatore tramite un hash SHA-256 e firma con HMAC un invito valido fino a 12 ore per quel codice. L’invito è conservato nella scheda del giocatore. Chi riceve il link può usarlo fino alla scadenza, anche dopo la chiusura della stanza. Non pubblicarlo. Le [credenziali TURN temporanee](https://developers.cloudflare.com/realtime/turn/generate-credentials/) ottenute dal browser sono utilizzabili fino a scadenza anche fuori dal gioco.
+- Il Worker riceve il codice stanza e la prova di accesso. Non gestisce nomi, punti o tocchi. Il [limite di emissione](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) è di 40 richieste autorizzate al minuto per sede Cloudflare. Non equivale a un tetto ai costi o ai byte trasferiti. Consulta i [prezzi di Realtime](https://developers.cloudflare.com/realtime/sfu/platform/pricing/).
+- Il Worker `martigiochi-turn` è separato da GitHub Pages. Per aggiornare il codice su un account già configurato, dalla cartella `worker` esegui `npx wrangler deploy --keep-vars` usando l’account corretto. Le impostazioni sono in `wrangler.jsonc`. Configura come segreti Workers `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`, `HOST_HASH` e `INVITE_SECRET`. Non inserirli nella build, nel repository o nelle variabili Vite.
+- Per cambiare attivazione genera 32 byte casuali, codificali in esadecimale minuscolo e usa come `HOST_HASH` il digest SHA-256 esadecimale di quel testo UTF-8. Il QR privato punta al sito con il frammento `#attiva=` seguito dal testo casuale. Ruota anche `INVITE_SECRET` con altri 32 byte casuali per invalidare gli inviti. Per bloccare il rilascio di nuove credenziali puoi disabilitare il Worker. Le credenziali già rilasciate hanno una propria scadenza.
 
 ## Verifica su dispositivi reali
 

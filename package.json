@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./ && node standalone.mjs",
     "preview": "vite preview",
-    "test": "npm run build && node tests.mjs"
+    "test": "npm run build && node worker/test.mjs && node tests.mjs"
   },
   "dependencies": {
     "idb": "8.0.4",

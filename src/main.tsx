@@ -37,6 +37,7 @@ import {
   type Game,
   type Session,
 } from "./game";
+import { activate, enabled, forget, readLink } from "./relay";
 import { Live } from "./live";
 import { saved } from "./storage";
 import "./style.css";
@@ -46,6 +47,14 @@ const codeFromLink = () =>
     .get("stanza")
     ?.toUpperCase()
     .slice(0, 5) || "";
+const activation = readLink(codeFromLink());
+const activationResult = activation
+  ? activate(activation).then(
+      (stored) => (stored ? "" : "Accesso attivo solo in questa scheda."),
+      () =>
+        "Attivazione non riuscita. Riapri il QR privato con una connessione attiva.",
+    )
+  : undefined;
 const Logo = () => (
   <div className="logo">
     martiGiochi<span>!</span>
@@ -55,7 +64,16 @@ function Home({ start }: { start: (s: Session) => void }) {
   const [code, setCode] = useState(codeFromLink),
     [name, setName] = useState(""),
     [resume, setResume] = useState<Session>(),
-    [warn, setWarn] = useState("");
+    [warn, setWarn] = useState(""),
+    [active, setActive] = useState(enabled),
+    [activating, setActivating] = useState(!!activationResult);
+  useEffect(() => {
+    activationResult?.then((message) => {
+      setActive(enabled());
+      setActivating(false);
+      if (message) setWarn(message);
+    });
+  }, []);
   useEffect(() => {
     saved(codeFromLink() || undefined)
       .then(setResume)
@@ -77,7 +95,11 @@ function Home({ start }: { start: (s: Session) => void }) {
       </section>
       <section className="entry">
         {resume && (
-          <button className="btn mint resume" onClick={() => start(resume)}>
+          <button
+            className="btn mint resume"
+            disabled={activating}
+            onClick={() => start(resume)}
+          >
             <RotateCcw /> Riprendi {resume.game.code} ·{" "}
             {resume.role === "host" ? "Admin" : resume.name}
           </button>
@@ -125,6 +147,7 @@ function Home({ start }: { start: (s: Session) => void }) {
           <button
             type="button"
             className="btn ink"
+            disabled={activating}
             onClick={() => start(create("host"))}
           >
             <Mic /> Crea stanza
@@ -133,6 +156,27 @@ function Home({ start }: { start: (s: Session) => void }) {
         <button className="plain" onClick={() => start(create("demo", "DEMO"))}>
           <FlaskConical /> Prova in solitaria
         </button>
+        {activating && <p role="status">Attivazione in corso…</p>}
+        {active && !activating && (
+          <small role="status">
+            Relay abilitato su questo dispositivo
+            <button
+              className="plain"
+              onClick={() => {
+                if (
+                  confirm(
+                    "Rimuovere l’accesso al relay? Per riattivarlo servirà il QR privato.",
+                  )
+                ) {
+                  forget();
+                  setActive(false);
+                }
+              }}
+            >
+              Rimuovi
+            </button>
+          </small>
+        )}
         {warn && <p>{warn}</p>}
       </section>
     </main>
@@ -170,12 +214,19 @@ function Queue({ g, waiting }: { g: Game; waiting: string[] }) {
                 Locale {clock(b.local)}
               </div>
               {!g.open && b.time > g.closed && (
-                <small className="tie">Al limite della chiusura · da verificare </small>
+                <small className="tie">
+                  Al limite della chiusura · da verificare{" "}
+                </small>
               )}
               {ties.length > 0 && (
                 <small className="tie">
                   Possibile pari con{" "}
-                  {ties.map((other) => g.players.find((p) => p.id === other.player)?.name).join(", ")}
+                  {ties
+                    .map(
+                      (other) =>
+                        g.players.find((p) => p.id === other.player)?.name,
+                    )
+                    .join(", ")}
                 </small>
               )}
             </div>
@@ -267,24 +318,29 @@ function Scores({ l }: { l: Live }) {
     </section>
   );
 }
-function Invite({ code }: { code: string }) {
+function Invite({ code, invite }: { code: string; invite?: string }) {
   const url = new URL(location.href);
   url.search = "";
   url.hash = "";
   url.searchParams.set("stanza", code);
+  if (invite) url.hash = "invito=" + invite;
   const [qr, setQR] = useState(""),
     [copied, setCopied] = useState(false);
   useEffect(() => {
     QR.toString(url.href, { type: "svg", margin: 4 }).then((svg) =>
       setQR("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg)),
     );
-  }, [code]);
+  }, [code, invite]);
   return (
     <div className="invite">
       <h2>Invita nella stanza</h2>
       <b>{code}</b>
       {qr && <img src={qr} alt="QR code per entrare nella stanza" />}
-      <p>Inquadra il codice o apri il link</p>
+      <p>
+        {invite
+          ? "Usa il QR o il link per connetterti anche da rete mobile."
+          : "Inquadra il codice o apri il link"}
+      </p>
       <input readOnly value={url.href} onFocus={(e) => e.target.select()} />
       <button
         className="btn yellow"
@@ -312,7 +368,9 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
   const me = g.players.find((p) => p.id === l.s.id);
   const can = l.canBuzz;
   const touch = l.pending ?? mine;
-  const waiting = g.players.filter((p) => l.s.receipts?.[p.id]).map((p) => p.name);
+  const waiting = g.players
+    .filter((p) => l.s.receipts?.[p.id])
+    .map((p) => p.name);
   const offline =
     !guest &&
     !l.demo &&
@@ -322,7 +380,10 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
   const settling = !guest && !g.open && now() < g.closed + graceMs;
   useEffect(() => {
     if (!settling) return;
-    const timer = window.setTimeout(l.draw, Math.ceil(g.closed + graceMs - now()) + 1);
+    const timer = window.setTimeout(
+      l.draw,
+      Math.ceil(g.closed + graceMs - now()) + 1,
+    );
     return () => clearTimeout(timer);
   }, [l, settling, g.closed]);
   function demoTap(id: string) {
@@ -347,6 +408,7 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
             <button
               className="square"
               aria-label="Invita"
+              disabled={!l.peer}
               onClick={() => show("invite")}
             >
               <QrCode />
@@ -376,7 +438,10 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
         </div>
       </header>
       <div className="strip">
-        <button disabled={guest || l.demo} onClick={() => show("invite")}>
+        <button
+          disabled={guest || l.demo || !l.peer}
+          onClick={() => show("invite")}
+        >
           Stanza <b>{g.code}</b>
           {!guest && !l.demo && <QrCode size={18} />}
         </button>
@@ -388,6 +453,11 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
       {l.storageError && (
         <p className="alert">
           Salvataggio non riuscito. Tieni aperta questa pagina.
+        </p>
+      )}
+      {l.relay.failed && !guest && (
+        <p className="alert">
+          Relay non disponibile. La stanza usa solo il collegamento diretto.
         </p>
       )}
       {l.warning && <p className="alert">{l.warning}</p>}
@@ -477,7 +547,11 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
                 }}
               >
                 {g.open ? <X /> : <Zap fill="currentColor" />}
-                {g.open ? "Chiudi buzzer" : settling ? "Attendo gli ultimi tocchi…" : "Apri buzzer"}
+                {g.open
+                  ? "Chiudi buzzer"
+                  : settling
+                    ? "Attendo gli ultimi tocchi…"
+                    : "Apri buzzer"}
               </button>
               <p className="note">
                 {g.open
@@ -505,7 +579,11 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
             </section>
           )}
           {!guest && !l.demo && g.players.length === 0 && (
-            <button className="btn white" onClick={() => show("invite")}>
+            <button
+              className="btn white"
+              disabled={!l.peer}
+              onClick={() => show("invite")}
+            >
               <QrCode />
               Invita giocatori
             </button>
@@ -549,7 +627,9 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
             >
               <X />
             </button>
-            {modal === "invite" && <Invite code={g.code} />}
+            {modal === "invite" && (
+              <Invite code={g.code} invite={l.relay.invite} />
+            )}
             {modal === "history" && (
               <>
                 <h2>Cronologia</h2>
@@ -583,6 +663,17 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
                 <p>
                   {l.state} · {guest ? "Giocatore" : "Presentatore"}
                 </p>
+                {!l.demo && (
+                  <p>
+                    {l.relay.servers.length
+                      ? "Relay disponibile se necessario."
+                      : l.relay.failed
+                        ? "Relay non disponibile. Provo la connessione diretta."
+                        : guest
+                          ? "Per usare il relay su questo dispositivo entra dal QR o dal link."
+                          : "Solo connessione diretta."}
+                  </p>
+                )}
                 {guest && l.best && (
                   <p>
                     Ping {Math.round(l.best.rtt)} ms · Correzione{" "}
