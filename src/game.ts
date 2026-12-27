@@ -6,6 +6,13 @@ export const faces = [
   "Jolly",
   "Tutti contro tutti",
 ] as const;
+export const quizTypes = [
+  "Risposta Multipla",
+  "Canzoni",
+  "Dove siamo?",
+  "Chi è?",
+] as const;
+
 // Only the first arrival must meet this deadline. A clock correction can
 // complete later if the host still has the same round and its receipt.
 export const graceMs = 500;
@@ -35,6 +42,8 @@ export type Game = {
   closed: number;
   mode: string;
   rolls: number;
+  // Absent until the first quiz roll, including in games saved before this die.
+  quiz?: { type: (typeof quizTypes)[number]; rolls: number };
   queue: Buzz[];
   history: Entry[];
 };
@@ -145,9 +154,17 @@ export function toggle(g: Game, at = now()) {
 }
 export function roll(g: Game) {
   if (g.open) return;
-  g.mode = faces[random(6)];
+  g.mode = faces[random(faces.length)];
   g.rolls++;
   record(g, "Dado " + g.rolls + " · " + g.mode);
+}
+export function rollQuiz(g: Game) {
+  if (g.open) return;
+  g.quiz = {
+    type: quizTypes[random(quizTypes.length)],
+    rolls: (g.quiz?.rolls ?? 0) + 1,
+  };
+  record(g, "Tipo di quiz · tiro " + g.quiz.rolls + " · " + g.quiz.type);
 }
 export function score(g: Game, id: string, delta: number) {
   const p = g.players.find((x) => x.id === id);

@@ -1,36 +1,8 @@
 import type { Live } from "../live";
 import { useEffect } from "react";
-import { Check, Dices, Radio, X, Zap } from "lucide-react";
-import { Die } from "../art";
-import { clock, graceMs, now, receive, roll, toggle, uid } from "../game";
+import { Check, Radio, X, Zap } from "lucide-react";
+import { clock, graceMs, now, receive, toggle, uid } from "../game";
 
-export function Dice({ live }: { live: Live }) {
-  const { game, guest } = live;
-  return (
-    <div className="card dice yellow">
-      <div key={game.rolls} className={game.rolls ? "toss" : ""}>
-        <Die />
-      </div>
-      <div className="grow">
-        <label>Modalità {game.rolls ? "· tiro " + game.rolls : ""}</label>
-        <h2>{game.mode || "Da estrarre"}</h2>
-      </div>
-      {!guest && (
-        <button
-          className="btn ink"
-          disabled={game.open}
-          onClick={() => {
-            roll(game);
-            live.room.publish();
-          }}
-        >
-          <Dices />
-          Lancia
-        </button>
-      )}
-    </div>
-  );
-}
 export function PlayerPad({ live }: { live: Live }) {
   const { game } = live;
   const mine = game.queue.find((b) => b.player === live.session.id);
@@ -133,7 +105,7 @@ export function HostSwitch({
       </button>
       <p className="note">
         {game.open
-          ? "Chiudi per fermare le prenotazioni e lanciare il dado."
+          ? "Chiudi per fermare le prenotazioni e rilanciare i dadi."
           : waiting
             ? "Attendi la sincronizzazione dei tocchi prima di riaprire."
             : game.round

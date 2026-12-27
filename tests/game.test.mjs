@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { source } from "./source.mjs";
 const {
   faces,
+  quizTypes,
+  rollQuiz,
   create,
   admit,
   uid,
@@ -24,6 +26,33 @@ assert.deepEqual(faces, [
   "Jolly",
   "Tutti contro tutti",
 ]);
+assert.deepEqual(quizTypes, [
+  "Risposta Multipla",
+  "Canzoni",
+  "Dove siamo?",
+  "Chi è?",
+]);
+const dice = create("host").game;
+assert.equal(dice.quiz, undefined);
+roll(dice);
+const legacy = structuredClone(dice);
+rollQuiz(dice);
+assert.equal(dice.mode, legacy.mode);
+assert.equal(dice.rolls, legacy.rolls);
+assert.equal(dice.quiz.rolls, 1);
+assert.ok(quizTypes.includes(dice.quiz.type));
+assert.ok(dice.history[0].text.includes(dice.quiz.type));
+assert.deepEqual(applyUpdate(legacy, updateFor(dice)), dice);
+rollQuiz(dice);
+assert.equal(dice.quiz.rolls, 2);
+const quiz = structuredClone(dice.quiz);
+roll(dice);
+assert.deepEqual(dice.quiz, quiz);
+toggle(dice);
+const locked = structuredClone(dice);
+rollQuiz(dice);
+assert.deepEqual(dice, locked);
+
 assert.deepEqual(sample(1000, 1130, 1135, 1065), {
   rtt: 60,
   offset: 100,

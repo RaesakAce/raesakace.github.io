@@ -93,3 +93,35 @@ export function Die() {
     </svg>
   );
 }
+
+export function QuizDie() {
+  return (
+    <svg
+      viewBox="0 0 72 76"
+      width="65"
+      height="70"
+      fill="#fffdf3"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M32 6 68 54 43 70 4 54Z" />
+      <path d="M32 6 68 54 43 70Z" fill="#c0b5ff" />
+      <path d="M4 54 43 58 68 54 43 70Z" fill="#ffe152" />
+      <path d="M32 6 43 58" />
+      <g fill="currentColor" stroke="none">
+        <ellipse cx="28" cy="31" rx="3.8" ry="4.3" />
+        <ellipse cx="19" cy="46" rx="3.8" ry="4.3" />
+        <ellipse cx="33" cy="48" rx="3.8" ry="4.3" />
+        <ellipse
+          cx="50"
+          cy="43"
+          rx="3.1"
+          ry="4.5"
+          transform="rotate(-23 50 43)"
+        />
+      </g>
+    </svg>
+  );
+}

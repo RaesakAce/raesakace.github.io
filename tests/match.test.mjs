@@ -13,7 +13,9 @@ try {
   assert.equal(admin.doc.querySelector(".logo").textContent, "martiGiochi!");
   assert.doesNotMatch(admin.text(), /quiz tra amici/i);
   await admin.click("Prova in solitaria");
-  await admin.click("Lancia");
+  await admin.click("Lancia modalità");
+  await admin.click("Lancia tipo di quiz");
+  assert.equal(admin.doc.querySelectorAll(".dice .toss").length, 2);
   await admin.click("Apri buzzer");
   await admin.click("Marta");
   await admin.click("Chiudi buzzer");
@@ -42,7 +44,22 @@ try {
     () => admin.doc.querySelectorAll(".points").length === 12,
     "12 ingressi",
   );
+  await admin.click("Lancia tipo di quiz");
+  const quiz = session(admin).game.quiz;
+  await waitFor(
+    () =>
+      clients.every(
+        (client) =>
+          client.doc.querySelector('[aria-label="Tipo di quiz"] h2')
+            ?.textContent === quiz.type,
+      ),
+    "Il tipo di quiz deve coincidere su tutti i telefoni",
+  );
+  assert.ok(
+    clients.every((client) => !client.doc.querySelector(".dice button")),
+  );
   await admin.click("Apri buzzer");
+  assert.equal(admin.doc.querySelectorAll(".dice button:disabled").length, 2);
   await waitFor(
     () => clients.every((c) => c.doc.querySelector(".bigbuzz:enabled")),
     "Buzzer attivi senza campioni",
@@ -201,7 +218,11 @@ try {
   assert.equal(admin.doc.querySelectorAll(".points").length, 12);
   assert.match(clients[0].text(), /1 pt/);
   assert.match(clients[1].text(), /Connesso/);
-  console.log("OK · host ripristinato, turno sospeso, QR generato");
+  assert.deepEqual(session(admin).game.quiz, quiz);
+  assert.ok(clients[1].text().includes(quiz.type));
+  console.log(
+    "OK · host ripristinato, turno sospeso, tipo di quiz conservato, QR generato",
+  );
   await admin.click("Apri buzzer");
   network.deliver = (_, msg) => (msg.type === "pong" ? [] : [1]);
   const resuming = clients[2];

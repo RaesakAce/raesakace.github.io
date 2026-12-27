@@ -78,8 +78,9 @@
     padding: 11px;
     gap: 9px;
   }
-  .dice svg:first-child {
-    max-width: 52px;
+  .dice > div > svg {
+    width: 46px;
+    height: 50px;
   }
   .dice h2 {
     font-size: 20px;
@@ -109,11 +110,11 @@
   }
 }
 @media (max-width: 370px) {
-  .dice .btn svg,
   .strip button svg {
     display: none;
   }
-  .dice h2 {
+  .dice h2,
+  .dice-player .dice h2 {
     font-size: 18px;
   }
   .tools .square {
@@ -132,6 +133,35 @@
   .rank {
     width: 28px;
     height: 28px;
+  }
+}
+/* Portrait tablets can have a narrower control column than a phone. */
+@container (max-width: 366px) {
+  .dice .btn svg {
+    display: none;
+  }
+  .dice > div > svg {
+    width: 46px;
+    height: 50px;
+  }
+  .dice {
+    gap: 9px;
+    padding: 10px 11px;
+  }
+  .dice h2 {
+    font-size: 19px;
+  }
+  .dice .dice-label {
+    font-size: 10px;
+    letter-spacing: 0.045em;
+  }
+}
+@container (max-width: 310px) {
+  .dice h2 {
+    font-size: 17px;
+  }
+  .dice > div > svg {
+    width: 38px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

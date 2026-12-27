@@ -72,10 +72,28 @@ i.bad {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
+.card.dice-set {
+  container-type: inline-size;
+  padding: 0;
+  overflow: hidden;
+}
 .dice {
-  padding: 14px;
+  padding: 10px 14px;
   gap: 12px;
-  min-height: 100px;
+  min-height: 88px;
+}
+.dice + .dice {
+  border-top: 2px solid var(--ink);
+}
+.dice > div > svg {
+  width: 58px;
+  height: 62px;
+}
+.dice-label {
+  font-weight: 850;
+}
+.dice-label span {
+  white-space: nowrap;
 }
 .dice h2 {
   margin-top: 5px;
@@ -88,11 +106,37 @@ i.bad {
   min-height: 46px;
   padding: 8px 11px;
 }
-.dice label,
+.dice-label,
 .demo label {
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.085em;
+}
+/* Keep the buzzer at the same height when a result wraps to two lines. */
+.dice-player {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dice-player .dice {
+  padding: 12px 5px;
+  min-height: 92px;
+  text-align: center;
+}
+.dice-player .dice + .dice {
+  border-top: none;
+  border-left: 2px solid var(--ink);
+}
+.dice-player .dice > div:first-child {
+  display: none;
+}
+.dice-player .dice h2 {
+  display: block;
+  font-size: 19px;
+  text-wrap: balance;
+}
+.dice-player .dice-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
 }
 .grow {
   flex: 1;
