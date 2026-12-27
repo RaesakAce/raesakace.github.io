@@ -35,7 +35,20 @@ function parseCrop(field: unknown): Crop {
   );
   return { x: c.x, y: c.y, larghezza: c.larghezza, altezza: c.altezza };
 }
-function question(row: Row): Question {
+export function validateLink(url: string) {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw Error("link non valido");
+  }
+  check(
+    parsed.protocol === "https:" && !parsed.username && !parsed.password,
+    "serve un link HTTPS valido",
+  );
+}
+
+export function question(row: Row): Question {
   check(row && typeof row === "object", "formato non valido");
   const id = value(row.id, "ID");
   const categoria = categories.find((c) => c === row.categoria);
@@ -71,18 +84,7 @@ function question(row: Row): Question {
   const risposta = value(row.risposta, "risposta");
   if (tipo === "canzone") {
     const url = row.url ? value(row.url, "link") : undefined;
-    if (url) {
-      let parsed: URL;
-      try {
-        parsed = new URL(url);
-      } catch {
-        throw Error("link non valido");
-      }
-      check(
-        parsed.protocol === "https:" && !parsed.username && !parsed.password,
-        "serve un link HTTPS valido",
-      );
-    }
+    if (url) validateLink(url);
     return {
       ...base,
       tipo,

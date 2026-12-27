@@ -1,0 +1,159 @@
+@media (max-width: 940px) {
+  .editor {
+    width: calc(100% - 30px);
+  }
+  .ed-layout {
+    gap: 15px;
+  }
+  .ed-sidebar {
+    padding: 12px;
+  }
+  .form-actions {
+    flex-wrap: wrap;
+  }
+  .form-actions .btn {
+    flex-basis: 205px;
+  }
+  .ed-toolbar .ed-actions {
+    gap: 7px;
+  }
+  .ed-toolbar .btn {
+    font-size: 14px;
+    padding: 7px;
+  }
+}
+@media (max-width: 740px) {
+  .editor {
+    max-width: 570px;
+    padding-top: 16px;
+  }
+  .ed-brand .logo {
+    font-size: clamp(23px, 7vw, 34px);
+  }
+  .editor .ed-brand {
+    margin-bottom: 16px;
+  }
+  .editor .ed-link {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .ed-toolbar {
+    display: grid;
+    gap: 9px;
+    padding: 10px;
+    margin-bottom: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ed-toolbar input {
+    font-size: 21px;
+  }
+  .ed-toolbar .btn svg {
+    width: 16px;
+  }
+  .ed-target {
+    justify-content: center;
+  }
+  .ed-toolbar .btn {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .ed-layout {
+    display: block;
+  }
+  .ed-sidebar {
+    position: static;
+  }
+  .ed-main {
+    display: none;
+  }
+  .editing-row .ed-sidebar {
+    display: none;
+  }
+  .editing-row .ed-main {
+    display: block;
+  }
+  .editor .show-list {
+    display: flex;
+    margin-bottom: 7px;
+  }
+  .ed-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .ed-form {
+    gap: 12px;
+  }
+  .ed-form h2 {
+    font-size: 19px;
+  }
+  .ed-form .ed-pair,
+  .ed-dialog .ed-pair {
+    grid-template-columns: 1fr;
+  }
+  .project-welcome .ed-actions,
+  .cell-actions .ed-actions {
+    display: grid;
+  }
+  .project-welcome {
+    column-gap: 10px;
+  }
+  .project-welcome h1 {
+    font-size: 24px;
+  }
+  .project-welcome p {
+    font-size: 14px;
+  }
+  .project-row {
+    gap: 7px;
+    padding: 10px;
+  }
+  .project-row strong {
+    font-size: 16px;
+  }
+  .project-row small {
+    font-size: 12px;
+  }
+  .ed-matrix {
+    border-spacing: 2px;
+    font-size: 12px;
+  }
+  .ed-matrix thead span:not(.kind-icon) {
+    display: none;
+  }
+  .ed-matrix th:first-child {
+    width: 30%;
+  }
+  .ed-matrix .short-name {
+    display: inline;
+  }
+  .ed-matrix .long-name {
+    display: none;
+  }
+  .ed-matrix th:last-child {
+    width: 10%;
+  }
+  .ed-matrix th {
+    font-size: clamp(10px, 2.7vw, 12px);
+  }
+  .ed-matrix .kind-icon {
+    width: 28px;
+    height: 30px;
+  }
+  .ed-dialog.wide {
+    padding: 12px;
+  }
+  .ed-dialog {
+    padding: 14px;
+  }
+  .ed-legend {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .ed-answers legend span {
+    display: block;
+    margin-left: 0;
+  }
+  .form-actions .btn {
+    flex-basis: 100%;
+  }
+}

@@ -17,6 +17,20 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura inizia un nuovo turno e cancella anche i tocchi ancora in attesa.
 6. In **Punti** usa + e − per modificare il punteggio di un punto per tocco, anche sotto zero. La cronologia mostra gli ultimi 150 eventi.
 
+## Editor domande
+
+Apri [Editor domande](https://git.raesak.cloud/martigiochi/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
+
+1. Premi **Crea pacchetto** e dagli un nome oppure usa **Importa pacchetto** per aprire uno ZIP o un JSON esistente. Ogni importazione crea un nuovo progetto. Se alcune domande sono illeggibili, controlla il rapporto prima di importare quelle valide.
+2. Scegli **Nuova domanda**, categoria e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. Opera e note sono riservate al conduttore.
+3. Per le immagini usa il selettore dei file, trascina una foto o incolla uno screenshot. Con **Importa immagini** scegli categoria e tipo, poi aggiungi più foto insieme. Ogni immagine valida diventa una bozza. Aggiungi le risposte e regola i ritagli di **Chi è?**.
+4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio e l’immagine intera. **Salva e crea un’altra** conserva categoria e tipo. Puoi cercare tra testi, risposte e note, filtrare per categoria, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
+5. In **Bilanciamento** il conteggio considera solo le domande pronte. L’obiettivo iniziale è 5 per ogni combinazione. Puoi modificarlo per quel progetto. Seleziona una cella per filtrare l’elenco o aggiungere una domanda.
+6. Premi **Esporta ZIP**. Controlla la dimensione, le eventuali bozze escluse e i possibili doppioni. Puoi correggere le bozze oppure esportare solo le domande pronte. Trasferisci lo ZIP sul tablet e caricalo dalla stanza usando **Domande**.
+
+Il salvataggio automatico usa IndexedDB nel browser in cui lavori. Attendi **Salvato in questo browser** prima di chiudere. Puoi riaprire, duplicare o eliminare un progetto da **I miei pacchetti**. Lo ZIP contiene solo le domande pronte e le relative immagini. Le bozze e l’obiettivo della matrice rimangono nel progetto locale. Conserva una copia dello ZIP prima di cancellare i dati del browser o cambiare dispositivo. Per lavorare senza connessione puoi usare il file autonomo `martiGiochi.html` e trasferire lo ZIP sul sito quando giochi.
+
+
 ## Pacchetto di domande facoltativo
 
 [Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per categoria, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
@@ -103,6 +117,7 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | --- | --- | --- |
 | Interfaccia | `src/main.tsx`, `src/ui/`, `src/styles/` | Avvio e chiusura della sessione, schermate e stili |
 | Partita | `src/game.ts`, `src/replica.ts` | Regole, coda, punteggi, cronologia e aggiornamenti incrementali |
+| Editor | `src/editor/` | Progetti locali, compilazione, anteprime, bilanciamento, verifica ed esportazione ZIP |
 | Domande | `src/quiz/` | Importazione e verifica del mazzo, estrazione, ritaglio e trasferimento immagini |
 | Presentatore | `src/host.ts` | Ingressi, sostituzione dei canali, prima ricezione dei tocchi e conferme |
 | Comunicazione | `src/live.ts`, `src/protocol.ts`, `src/peer.ts` | Ciclo della connessione, tipi dei messaggi, ritrasmissioni e recupero del signaling |

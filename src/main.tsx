@@ -2,15 +2,25 @@ import { useEffect, useReducer, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { toggle } from "./game";
 import { Live } from "./live";
+import { Editor } from "./editor/Editor";
 import { Home } from "./ui/Home";
 import { Room } from "./ui/Room";
 import "./styles/base.css";
 import "./styles/room.css";
 import "./styles/responsive.css";
 import "./styles/quiz.css";
+import "./styles/editor.css";
+import "./styles/editor-forms.css";
+import "./styles/editor-mobile.css";
 
 function App() {
   const [, draw] = useReducer((x) => x + 1, 0);
+  const [editor, setEditor] = useState(location.hash === "#editor");
+  useEffect(() => {
+    const route = () => setEditor(location.hash === "#editor");
+    window.addEventListener("hashchange", route);
+    return () => window.removeEventListener("hashchange", route);
+  }, []);
   const [live, setLive] = useState<Live>();
   useEffect(() => {
     if (!live) return;
@@ -34,6 +44,7 @@ function App() {
       document.removeEventListener("visibilitychange", wake);
     };
   }, [live]);
+  if (!live && editor) return <Editor />;
   if (!live)
     return (
       <Home

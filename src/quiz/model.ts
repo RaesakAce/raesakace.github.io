@@ -63,6 +63,13 @@ export function pick(
   return pool.length ? pool[random(pool.length)] : undefined;
 }
 
+export const defaultCrop: Crop = {
+  x: 0.31,
+  y: 0.25,
+  larghezza: 0.38,
+  altezza: 0.35,
+};
+
 export function prepare(q: Question): NonNullable<Progress["active"]> {
   if (q.tipo === "multipla") {
     const options = [q.corretta, ...q.errate];
@@ -75,7 +82,7 @@ export function prepare(q: Question): NonNullable<Progress["active"]> {
   if (q.tipo === "personaggio")
     return {
       id: q.id,
-      crop: q.crop ?? { x: 0.31, y: 0.25, larghezza: 0.38, altezza: 0.35 },
+      crop: q.crop ?? defaultCrop,
     };
   return { id: q.id };
 }

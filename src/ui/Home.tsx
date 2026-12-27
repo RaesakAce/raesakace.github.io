@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, FlaskConical, Mic, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  FlaskConical,
+  Mic,
+  RotateCcw,
+  NotebookPen,
+} from "lucide-react";
 import { Buzzer } from "../art";
 import { create, type Session } from "../game";
 import { activate, enabled, forget, readLink } from "../relay";
@@ -115,6 +121,9 @@ export function Home({ start }: { start: (s: Session) => void }) {
         <button className="plain" onClick={() => start(create("demo", "DEMO"))}>
           <FlaskConical /> Prova in solitaria
         </button>
+        <a className="editor-link" href="#editor">
+          <NotebookPen size={19} /> Editor domande
+        </a>
         {activating && <p role="status">Attivazione in corso…</p>}
         {active && !activating && (
           <small role="status">

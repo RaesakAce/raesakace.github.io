@@ -32,7 +32,7 @@ function ImageSlide({
   live: Live;
 }) {
   const [shown, setShown] = useState<typeof slide>();
-  const [zoom, setZoom] = useState(false);
+
   const offset = live.best?.offset ?? 0;
   useEffect(() => {
     if (shown?.key === slide.key) return;
@@ -50,22 +50,37 @@ function ImageSlide({
   }, [slide.key, slide.showAt, offset, shown?.key]);
   const src = shown && live.images.get(shown.key);
   return (
+    <PhonePicture src={src} hint={shown?.phase === "crop"} waiting={!!shown} />
+  );
+}
+
+export function PhonePicture({
+  src,
+  hint,
+  waiting = true,
+}: {
+  src?: string;
+  hint: boolean;
+  waiting?: boolean;
+}) {
+  const [zoom, setZoom] = useState(false);
+  return (
     <section className={"card phone-picture" + (zoom ? " enlarged" : "")}>
       {src ? (
         <>
           <div className="between">
-            <b>{shown?.phase === "crop" ? "Dettaglio · 2 pt" : "Immagine"}</b>
+            <b>{hint ? "Dettaglio · 2 pt" : "Immagine"}</b>
             <button onClick={() => setZoom(!zoom)}>
               {zoom ? <ZoomOut /> : <ZoomIn />}
               {zoom ? "Riduci" : "Ingrandisci"}
             </button>
           </div>
-          <div className="photo-scroll" key={shown?.key}>
+          <div className="photo-scroll" key={src}>
             <img src={src} alt="Indizio" onClick={() => setZoom(!zoom)} />
           </div>
         </>
       ) : (
-        <p role="status">{shown ? "Ricezione immagine…" : "Ci siamo…"}</p>
+        <p role="status">{waiting ? "Ricezione immagine…" : "Ci siamo…"}</p>
       )}
     </section>
   );
@@ -73,6 +88,14 @@ function ImageSlide({
 
 export function GuestSlide({ slide, live }: { slide: Slide; live: Live }) {
   if (slide.kind === "image") return <ImageSlide live={live} slide={slide} />;
+  return <TextSlide slide={slide} />;
+}
+
+export function TextSlide({
+  slide,
+}: {
+  slide: Extract<Slide, { kind: "text" }>;
+}) {
   return (
     <section className="card question">
       <h3>{slide.question}</h3>
