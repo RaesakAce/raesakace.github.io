@@ -686,3 +686,23 @@ nav {
     transition: none !important;
   }
 }
+.network-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.route {
+  border-radius: 8px;
+  padding: 3px 9px;
+  background: #edeaf2;
+  font-size: 14px;
+  font-weight: 800;
+}
+.route[data-route="Diretta"] {
+  background: var(--mint);
+}
+.route[data-route="TURN"] {
+  background: var(--lav);
+}

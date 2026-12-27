@@ -33,6 +33,73 @@ const {
   record,
   possibleTies,
 } = await source("src/game.ts");
+const { selectedRoute } = await source("src/route.ts");
+const pathStats = (local, remote, legacy = false) => ({
+  getStats: async () =>
+    new Map([
+      [
+        "unused",
+        {
+          type: "candidate-pair",
+          state: "succeeded",
+          nominated: true,
+          localCandidateId: "relay",
+          remoteCandidateId: "remote",
+        },
+      ],
+      ["relay", { candidateType: "relay" }],
+      [
+        "transport",
+        {
+          type: "transport",
+          selectedCandidatePairId: legacy ? undefined : "active",
+        },
+      ],
+      [
+        "active",
+        {
+          type: "candidate-pair",
+          id: "active",
+          selected: legacy,
+          localCandidateId: "local",
+          remoteCandidateId: "remote",
+        },
+      ],
+      ["local", { candidateType: local }],
+      ["remote", { candidateType: remote }],
+    ]),
+});
+assert.equal(await selectedRoute(pathStats("host", "srflx")), "Diretta");
+assert.equal(await selectedRoute(pathStats("prflx", "relay")), "TURN");
+assert.equal(await selectedRoute(pathStats("relay", "host", true)), "TURN");
+assert.equal(
+  await selectedRoute(pathStats("host", undefined)),
+  "Percorso non rilevabile",
+);
+assert.equal(
+  await selectedRoute({
+    getStats: async () => {
+      throw Error();
+    },
+  }),
+  "Percorso non rilevabile",
+);
+assert.equal(
+  await selectedRoute({
+    sctp: {
+      transport: {
+        iceTransport: {
+          getSelectedCandidatePair: () => ({
+            local: { type: "relay" },
+            remote: { type: "host" },
+          }),
+        },
+      },
+    },
+  }),
+  "TURN",
+);
+console.log("OK · percorso ICE selezionato, relay remoto, percorso ignoto");
 const { ClockSync } = await source("src/sync.ts");
 const { updateFor, applyUpdate } = await source("src/replica.ts");
 assert.deepEqual(faces, [
@@ -351,6 +418,21 @@ try {
   await pause();
   await visitor.click("Entra");
   await waitFor(() => tablet.text().includes("Alice"), "Invito relay");
+  const alice = peers.get("scatto-v1-" + room).links[0];
+  alice.peerConnection = pathStats("host", "relay");
+  alice.other.peerConnection = pathStats("relay", "host");
+  await tablet.click("Chiudi pannello");
+  await tablet.click("Stato rete");
+  await visitor.click("Stato rete");
+  for (const app of [tablet, visitor])
+    assert.equal(app.doc.querySelector(".route")?.textContent, "TURN");
+  alice.peerConnection = pathStats("host", "host");
+  await waitFor(
+    () => tablet.doc.querySelector(".route")?.textContent === "Diretta",
+    "Cambio di percorso durante la partita",
+  );
+  await tablet.click("Chiudi pannello");
+  await visitor.click("Chiudi pannello");
   assert.deepEqual(relayRequests, ["/activate", "/ice", "/ice"]);
   assert.ok(!JSON.stringify(visitor.win.localStorage).includes("invito"));
   const direct = await browser("", {}, request);

@@ -38,6 +38,8 @@ import {
   type Session,
 } from "./game";
 import { activate, enabled, forget, readLink } from "./relay";
+import { selectedRoute, type Route } from "./route";
+import type { Link } from "./peer";
 import { Live } from "./live";
 import { saved } from "./storage";
 import "./style.css";
@@ -52,7 +54,7 @@ const activationResult = activation
   ? activate(activation).then(
       (stored) => (stored ? "" : "Accesso attivo solo in questa scheda."),
       () =>
-        "Attivazione non riuscita. Riapri il QR privato con una connessione attiva.",
+        "Attivazione non riuscita. Riapri il link privato con una connessione attiva.",
     )
   : undefined;
 const Logo = () => (
@@ -165,7 +167,7 @@ function Home({ start }: { start: (s: Session) => void }) {
               onClick={() => {
                 if (
                   confirm(
-                    "Rimuovere l’accesso al relay? Per riattivarlo servirà il QR privato.",
+                    "Rimuovere l’accesso al relay? Per riattivarlo servirà il link o il QR privato.",
                   )
                 ) {
                   forget();
@@ -243,6 +245,32 @@ function Queue({ g, waiting }: { g: Game; waiting: string[] }) {
         </p>
       )}
     </section>
+  );
+}
+function ConnectionRoute({ link }: { link?: Link }) {
+  const [sample, setSample] = useState<{ link: Link; route: Route }>();
+  useEffect(() => {
+    if (!link) return;
+    let stopped = false,
+      timer = 0;
+    async function refresh(current: Link) {
+      const route = await selectedRoute(current.peerConnection);
+      if (stopped) return;
+      setSample({ link: current, route });
+      timer = window.setTimeout(() => refresh(current), 2000);
+    }
+    refresh(link);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [link]);
+  if (!link?.open) return null;
+  const label = sample?.link === link ? sample.route : "Verifica…";
+  return (
+    <span className="route" data-route={label}>
+      {label}
+    </span>
   );
 }
 function status(l: Live, id: string) {
@@ -664,15 +692,21 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
                   {l.state} · {guest ? "Giocatore" : "Presentatore"}
                 </p>
                 {!l.demo && (
-                  <p>
+                  <p className="note">
                     {l.relay.servers.length
-                      ? "Relay disponibile se necessario."
+                      ? "TURN disponibile su questo dispositivo."
                       : l.relay.failed
-                        ? "Relay non disponibile. Provo la connessione diretta."
+                        ? "Relay non disponibile su questo dispositivo."
                         : guest
-                          ? "Per usare il relay su questo dispositivo entra dal QR o dal link."
-                          : "Solo connessione diretta."}
+                          ? "Questo dispositivo può usare il relay del presentatore. Per abilitare TURN anche qui, entra dal QR o dal link della stanza."
+                          : "TURN non attivo su questo dispositivo."}
                   </p>
+                )}
+                {guest && l.online && (
+                  <div className="event network-line">
+                    <span>Con il presentatore</span>
+                    <ConnectionRoute link={l.host} />
+                  </div>
                 )}
                 {guest && l.best && (
                   <p>
@@ -683,7 +717,12 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
                 {!guest &&
                   g.players.map((p) => (
                     <div key={p.id} className="event">
-                      {p.name} · {status(l, p.id)}
+                      <div className="network-line">
+                        <span>
+                          {p.name} · {status(l, p.id)}
+                        </span>
+                        <ConnectionRoute link={l.links.get(p.id)} />
+                      </div>
                       {l.stats.has(p.id) && (
                         <small>
                           Ultimo segnale{" "}
@@ -695,8 +734,9 @@ function Panel({ l, exit }: { l: Live; exit: () => void }) {
                     </div>
                   ))}
                 <p>
-                  Durante la partita tieni la pagina in primo piano. Se il
-                  collegamento fallisce, prova un’altra rete.
+                  {l.demo
+                    ? "Partita simulata su questo dispositivo."
+                    : "Con una connessione diretta i dispositivi comunicano tra loro. Con TURN i dati passano dal relay di Cloudflare."}
                 </p>
               </>
             )}
