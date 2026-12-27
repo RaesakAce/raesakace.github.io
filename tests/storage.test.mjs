@@ -12,7 +12,7 @@ globalThis.localStorage = {
   getItem: (key) => values.get(key),
   setItem: (key, v) => values.set(key, v),
 };
-const { save, saved } = await source("src/storage.ts");
+const { save, saved } = await source("src/session/storage.ts");
 await save(host);
 assert.equal((await saved()).game.rev, g.rev);
 const tx = IDBDatabase.prototype.transaction;

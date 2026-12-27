@@ -1,3 +1,5 @@
+import { quizTypes } from "./quiz/kinds";
+export { quizTypes };
 import type { Progress, Slide } from "./quiz/model";
 export const faces = [
   "Normale",
@@ -7,13 +9,6 @@ export const faces = [
   "Jolly",
   "Tutti contro tutti",
 ] as const;
-export const quizTypes = [
-  "Risposta Multipla",
-  "Canzoni",
-  "Dove siamo?",
-  "Chi è?",
-] as const;
-
 // Only the first arrival must meet this deadline. A clock correction can
 // complete later if the host still has the same round and its receipt.
 export const graceMs = 500;

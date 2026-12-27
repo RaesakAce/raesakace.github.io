@@ -115,14 +115,19 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 
 | Area | File | Responsabilità |
 | --- | --- | --- |
-| Interfaccia | `src/main.tsx`, `src/ui/`, `src/styles/` | Avvio e chiusura della sessione, schermate e stili |
-| Partita | `src/game.ts`, `src/replica.ts` | Regole, coda, punteggi, cronologia e aggiornamenti incrementali |
-| Editor | `src/editor/` | Progetti locali, compilazione, anteprime, bilanciamento, verifica ed esportazione ZIP |
-| Domande | `src/quiz/` | Importazione e verifica del mazzo, estrazione, ritaglio e trasferimento immagini |
-| Presentatore | `src/host.ts` | Ingressi, sostituzione dei canali, prima ricezione dei tocchi e conferme |
-| Comunicazione | `src/live.ts`, `src/protocol.ts`, `src/peer.ts` | Ciclo della connessione, tipi dei messaggi, ritrasmissioni e recupero del signaling |
-| Tempo e salvataggi | `src/sync.ts`, `src/storage.ts` | Stima dello scarto tra orologi e recupero della sessione |
-| TURN | `src/relay.ts`, `src/route.ts`, `worker/` | Accesso privato, inviti temporanei e rilevamento del percorso effettivo |
+| Avvio e interfaccia | `src/main.tsx`, `src/ui/` | Navigazione, stanza, dadi, buzzer, classifica e stato rete |
+| Regole | `src/game.ts` | Stato della partita, turni, punteggi, coda e cronologia |
+| Sessione | `src/session/` | `live.ts` coordina le connessioni, `host.ts` gestisce la stanza e `playerBuzzer.ts` conserva e invia i tocchi. Qui si trovano anche la replica, i salvataggi e gli eventi della pagina |
+| Rete | `src/network/` | PeerJS, messaggi, sincronizzazione degli orologi, accesso TURN e percorso ICE |
+| Domande | `src/quiz/` | Tipi, validazione condivisa, lettura ZIP, estrazione, ritaglio e trasferimento immagini |
+| Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |
+| Archivio dell’editor | `src/editor/`, `src/editor/data/` | Elenco progetti, bozze, verifica, salvataggio automatico ed esportazione ZIP |
+| Modifica | `src/editor/workspace/`, `src/editor/images/` | Selezione, filtri, moduli, annullamento e acquisizione di foto singole o in blocco |
+| Riepiloghi | `src/editor/reports/` | Bilanciamento, anteprima giocatore e conferma di esportazione |
+| Stili | `src/styles/` | `index.css` stabilisce l’ordine dei fogli comuni, della stanza, del quiz e dell’editor |
+| Servizio TURN | `worker/` | Autorizzazione e rilascio delle credenziali temporanee |
+
+Le indicazioni di manutenzione per le modifiche future sono in [AGENTS.md](AGENTS.md).
 
 Il presentatore condivide lo stato `Game` e le immagini preparate. Il mazzo resta privato. L’identità, i dati per il rientro e le ricevute in attesa restano nella `Session` locale. Il relay gestisce le proprie credenziali separatamente. Per mantenere la compatibilità con le stanze esistenti, conserva i prefissi di PeerJS e del database quando cambi l’interfaccia.
 

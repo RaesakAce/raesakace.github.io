@@ -1,0 +1,79 @@
+.room {
+  padding: 24px 0 max(42px, env(safe-area-inset-bottom));
+}
+header,
+.tools,
+.strip,
+.strip span,
+.between,
+.dice,
+.row,
+.detail,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.strip,
+.between {
+  justify-content: space-between;
+}
+header .logo {
+  font-size: 42px;
+  transform: rotate(-4deg);
+}
+.strip {
+  background: var(--lav);
+  margin: 23px 0;
+  border-radius: 14px;
+  padding: 9px 16px;
+  box-shadow: 2px 3px var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.strip button {
+  padding: 0;
+  opacity: 1;
+  min-height: 32px;
+  gap: 7px;
+}
+.strip b {
+  letter-spacing: 0.06em;
+  font-size: 20px;
+}
+.strip span {
+  text-align: right;
+  gap: 6px;
+  line-height: 1.2;
+}
+i {
+  border-radius: 100%;
+  background: #21c591;
+  border: 1.8px solid var(--ink);
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+i.bad {
+  background: var(--coral);
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 23px;
+  align-items: start;
+}
+.boards,
+.controls {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

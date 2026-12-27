@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { source } from "./source.mjs";
 import { pathStats } from "./ice.mjs";
-const { selectedRoute } = await source("src/route.ts");
+const { selectedRoute } = await source("src/network/route.ts");
 assert.equal(await selectedRoute(pathStats("host", "srflx")), "Diretta");
 assert.equal(await selectedRoute(pathStats("prflx", "relay")), "TURN");
 assert.equal(await selectedRoute(pathStats("relay", "host", true)), "TURN");

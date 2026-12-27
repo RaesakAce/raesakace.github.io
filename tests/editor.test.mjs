@@ -4,9 +4,11 @@ import "fake-indexeddb/auto";
 import { strFromU8, unzipSync } from "fflate";
 import { source } from "./source.mjs";
 
-const { blank, createProject, review, inspect, fromPack, searchable } =
-  await source("src/editor/project.ts");
-const { makeZip, planExport } = await source("src/editor/export.ts");
+const { blank, createProject, fromPack, searchable } = await source(
+  "src/editor/data/project.ts",
+);
+const { review, inspect } = await source("src/editor/data/review.ts");
+const { makeZip, planExport } = await source("src/editor/data/export.ts");
 const { readPack } = await source("src/quiz/import.ts");
 const multiple = {
   ...blank("Cultura Pop", "multipla"),
@@ -113,7 +115,7 @@ test("Una foto condivisa entra una sola volta nello ZIP, con ritaglio esclusivo 
 test("IndexedDB conserva bozze, foto e obiettivo, isola la copia e protegge da una scheda obsoleta", async () => {
   globalThis.location = { pathname: "/martigiochi/" };
   const { catalog, loadProject, removeProject, writeProject } = await source(
-    "src/editor/storage.ts",
+    "src/editor/data/storage.ts",
   );
   const p = createProject("Originale", [portrait, blank()]);
   const copy = createProject("Copia", p.rows);

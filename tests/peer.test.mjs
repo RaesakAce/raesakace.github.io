@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { source } from "./source.mjs";
 
-const { SignalRecovery } = await source("src/peer.ts");
+const { SignalRecovery } = await source("src/network/peer.ts");
 
 test("Ritenta il signaling bloccato senza distruggere i canali aperti", () => {
   const events = [];

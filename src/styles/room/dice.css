@@ -1,0 +1,80 @@
+.card.dice-set {
+  container-type: inline-size;
+  padding: 0;
+  overflow: hidden;
+}
+.dice {
+  padding: 10px 14px;
+  gap: 12px;
+  min-height: 88px;
+}
+.dice + .dice {
+  border-top: 2px solid var(--ink);
+}
+.dice > div > svg {
+  width: 58px;
+  height: 62px;
+}
+.dice-label {
+  font-weight: 850;
+}
+.dice-label span {
+  white-space: nowrap;
+}
+.dice h2 {
+  margin-top: 5px;
+  line-height: 1.06;
+  font-size: 22px;
+}
+.dice .btn {
+  width: auto;
+  font-size: 16px;
+  min-height: 46px;
+  padding: 8px 11px;
+}
+.dice-label,
+.demo label {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.085em;
+}
+/* Keep the buzzer at the same height when a result wraps to two lines. */
+.dice-player {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dice-player .dice {
+  padding: 12px 5px;
+  min-height: 92px;
+  text-align: center;
+}
+.dice-player .dice + .dice {
+  border-top: none;
+  border-left: 2px solid var(--ink);
+}
+.dice-player .dice > div:first-child {
+  display: none;
+}
+.dice-player .dice h2 {
+  display: block;
+  font-size: 19px;
+  text-wrap: balance;
+}
+.dice-player .dice-label {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.toss {
+  animation: toss 0.5s ease-out;
+}
+@keyframes toss {
+  0% {
+    transform: rotate(-150deg);
+  }
+  45% {
+    transform: rotate(20deg) translateY(-12px);
+  }
+  80% {
+    transform: rotate(-12deg);
+  }
+}

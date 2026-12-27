@@ -1,0 +1,143 @@
+.switch .btn {
+  margin: 18px 0 4px;
+  min-height: 62px;
+  font-size: 21px;
+}
+.note,
+.detail,
+.times,
+.empty,
+.event small {
+  font-size: 14px;
+  color: #625e72;
+}
+.note {
+  margin: 12px 0 0;
+  line-height: 1.45;
+}
+.demo {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.demo label {
+  width: 100%;
+}
+.demo button {
+  background: var(--lav);
+  flex: 1;
+  font-size: 15px;
+}
+.list h2 {
+  padding-bottom: 13px;
+}
+.list small:not(.tie) {
+  margin-left: auto;
+  background: #ede9ff;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font: 800 14px Arial;
+}
+.empty {
+  text-align: center;
+  padding: 24px 0;
+  border-top: 1px dashed #c9c4cb;
+}
+.empty svg {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 10px;
+}
+.row {
+  border-top: 1px solid #dedbe2;
+  padding: 13px 0;
+}
+.row:last-child {
+  padding-bottom: 2px;
+}
+.row strong {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.detail {
+  gap: 5px;
+  font-size: 13px;
+}
+.points {
+  font-size: 23px;
+  text-align: center;
+  min-width: 38px;
+}
+.rank {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid;
+  border-radius: 50%;
+  font-weight: 900;
+}
+.times,
+.gap {
+  font-size: 13px;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.tie {
+  color: #9e3a18;
+  font-weight: 700;
+}
+nav {
+  display: none;
+}
+.pad {
+  text-align: center;
+}
+.player-name {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.player-score {
+  font-size: clamp(28px, 8vw, 36px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0.06em var(--yellow);
+}
+.bigbuzz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 26px auto;
+  width: min(78%, 270px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  box-shadow:
+    inset 0 7px #ffffff5e,
+    0 9px #bd372c,
+    0 14px 0 2px var(--ink);
+  background: var(--coral);
+  font-size: 36px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.bigbuzz:disabled {
+  opacity: 1;
+  background: #e4deee;
+  box-shadow:
+    inset 0 6px #ffffff5e,
+    0 8px #aca6bb,
+    0 12px 0 2px var(--ink);
+  font-size: 27px;
+}
+.bigbuzz.hit {
+  background: var(--mint);
+  box-shadow: 0 6px var(--ink);
+  transform: translateY(6px);
+}
+.pad p {
+  margin: 32px 0 2px;
+  font-weight: 700;
+}

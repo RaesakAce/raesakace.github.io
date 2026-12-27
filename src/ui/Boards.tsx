@@ -1,4 +1,4 @@
-import type { Live } from "../live";
+import type { Live } from "../session/live";
 import { Clock3, Minus, Plus, Radio, Trophy, Users } from "lucide-react";
 import { maxPlayers, clock, possibleTies, score, type Game } from "../game";
 import { playerStatus } from "./Network";

@@ -1,5 +1,5 @@
-import type { Link } from "../peer";
-import { send, type Chunk } from "../protocol";
+import type { Link } from "../network/peer";
+import { send, type Chunk } from "../network/protocol";
 import { decode } from "./images";
 
 const chunkSize = 8192;

@@ -1,17 +1,11 @@
 import { useEffect, useReducer, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { toggle } from "./game";
-import { Live } from "./live";
+import { Live } from "./session/live";
 import { Editor } from "./editor/Editor";
 import { Home } from "./ui/Home";
 import { Room } from "./ui/Room";
-import "./styles/base.css";
-import "./styles/room.css";
-import "./styles/responsive.css";
-import "./styles/quiz.css";
-import "./styles/editor.css";
-import "./styles/editor-forms.css";
-import "./styles/editor-mobile.css";
+import "./styles/index.css";
 
 function App() {
   const [, draw] = useReducer((x) => x + 1, 0);

@@ -1,7 +1,7 @@
 import { Dices } from "lucide-react";
-import { Die, QuizDie } from "../art";
+import { Die, QuizDie } from "./art";
 import { roll, rollQuiz } from "../game";
-import type { Live } from "../live";
+import type { Live } from "../session/live";
 
 export function Dice({ live }: { live: Live }) {
   const { game, guest } = live;

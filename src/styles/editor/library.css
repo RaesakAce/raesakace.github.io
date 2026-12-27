@@ -1,0 +1,111 @@
+.editor-link,
+.editor .ed-link {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 800;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.editor-link {
+  margin: auto;
+  width: fit-content;
+}
+.editor {
+  width: min(calc(100% - 44px), 1170px);
+  margin: 0 auto;
+  padding: 24px 0 56px;
+}
+.editor .ed-brand {
+  margin-bottom: 24px;
+}
+.ed-brand .logo {
+  font-size: 38px;
+  transform: rotate(-4deg);
+}
+.editor .btn {
+  font-size: 16px;
+  min-height: 46px;
+  padding: 8px 13px;
+}
+.editor .btn svg {
+  width: 20px;
+}
+.ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ed-actions .btn {
+  flex: 1;
+}
+.projects {
+  max-width: 865px;
+}
+.project-welcome {
+  background: var(--lav);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 20px;
+  padding: clamp(20px, 4vw, 36px);
+}
+.project-welcome .ed-actions {
+  grid-column: 1/-1;
+  margin-top: 24px;
+}
+.project-welcome h1,
+.project-welcome p {
+  margin: 0;
+}
+.project-welcome p {
+  margin-top: 8px;
+}
+.ed-badge {
+  background: var(--yellow);
+  border: 2px solid;
+  border-radius: 17px;
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-7deg);
+  box-shadow: 2px 3px var(--ink);
+}
+.project-index {
+  margin: 34px 0 16px;
+}
+.project-index .note {
+  margin-top: 6px;
+}
+.project-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  margin-top: 14px;
+}
+.project-row .grow {
+  text-align: left;
+}
+.project-row strong {
+  font-size: 19px;
+}
+.project-row small,
+.ed-list small {
+  display: block;
+  color: #625e72;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.empty-projects {
+  border: 2px dashed #bbb2c9;
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  color: #625e72;
+}

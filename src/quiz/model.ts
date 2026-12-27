@@ -1,3 +1,5 @@
+import type { Kind } from "./kinds";
+export { kinds, type Kind } from "./kinds";
 import { random } from "../game";
 
 export const categories = [
@@ -8,8 +10,6 @@ export const categories = [
   "Serie TV",
 ] as const;
 export type Category = (typeof categories)[number];
-export const kinds = ["multipla", "canzone", "luogo", "personaggio"] as const;
-export type Kind = (typeof kinds)[number];
 export type Crop = { x: number; y: number; larghezza: number; altezza: number };
 export type Question = {
   id: string;

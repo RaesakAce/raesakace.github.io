@@ -1,11 +1,11 @@
-import type { Live } from "../live";
+import type { Live } from "../session/live";
 import { useState } from "react";
 import { History, LogOut, QrCode, Signal, X } from "lucide-react";
 import { clock } from "../game";
 import { Queue, Scores } from "./Boards";
-import { QuestionMenu } from "./QuestionMenu";
-import { QuestionCard } from "./QuestionCard";
-import { GuestSlide } from "./Slide";
+import { QuestionMenu } from "./quiz/QuestionMenu";
+import { QuestionCard } from "./quiz/QuestionCard";
+import { GuestSlide } from "./quiz/Slide";
 import { Dice } from "./Dice";
 import { HostSwitch, PlayerPad } from "./Controls";
 import { Invite } from "./Invite";

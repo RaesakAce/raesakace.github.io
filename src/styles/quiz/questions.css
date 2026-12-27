@@ -1,0 +1,171 @@
+.question-modal,
+.cropper {
+  width: min(100%, 560px);
+}
+.library,
+.question,
+.choices {
+  overflow-wrap: anywhere;
+}
+.library h3,
+.question h3 {
+  margin: 14px 0 8px;
+  line-height: 1.18;
+}
+.library .btn,
+.question .btn {
+  margin-top: 13px;
+}
+.pack-report,
+.pack-title,
+.solution,
+.readiness {
+  background: #eee9ff;
+  padding: 11px 14px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.pack-report h3 {
+  margin: 0 0 6px;
+}
+.pack-title,
+.solution {
+  display: grid;
+  gap: 3px;
+}
+.solution,
+.on-air {
+  background: #d9f9e9;
+}
+.solution strong {
+  font-size: 19px;
+}
+.file-picker,
+.question a.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 800;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.file-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.file-picker:focus-within {
+  outline: 3px solid #7655df;
+}
+.library summary {
+  font-weight: bold;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.manage {
+  margin-top: 16px;
+  border-top: 1px dashed #aaa2bd;
+}
+.manage .plain {
+  margin: 0;
+  display: block;
+  min-height: 44px;
+}
+.categories,
+.kinds,
+.sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.library .categories button,
+.kinds button {
+  text-align: left;
+  justify-content: flex-start;
+  background: white;
+  border-radius: 12px;
+  border: 2px solid #dbd5e4;
+  min-height: 49px;
+  line-height: 1.1;
+  padding: 8px 10px;
+  font-size: 15px;
+}
+.library button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lav);
+  box-shadow: 1px 2px var(--ink);
+}
+.library button b {
+  margin-left: auto;
+  font-size: 14px;
+}
+.question .btn {
+  font-size: 16px;
+  min-height: 48px;
+}
+.question .plain {
+  margin-top: 8px;
+}
+.finish {
+  display: flex;
+  border-top: 1px dashed #b3abc2;
+  padding-top: 10px;
+  margin-top: 16px;
+  gap: 5px;
+}
+.finish button,
+.readiness button {
+  font-size: 14px;
+  min-height: 42px;
+}
+.finish button:last-child {
+  margin-left: auto;
+  background: var(--lav);
+  border-radius: 11px;
+  padding: 8px;
+}
+.choices {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+.choices > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 10px;
+  border: 2px solid #e1ddeb;
+  font-weight: 650;
+  padding: 7px 10px;
+}
+.choices b {
+  background: #ede8ff;
+  padding: 3px;
+  min-width: 28px;
+  border-radius: 7px;
+  text-align: center;
+}
+.choices .right {
+  border-color: var(--ink);
+  background: var(--mint);
+}
+.choices .right b {
+  background: white;
+}
+.choices svg {
+  margin-left: auto;
+}
+.on-air {
+  padding: 9px 10px;
+  border-radius: 11px;
+  text-align: center;
+  font-weight: 800;
+}

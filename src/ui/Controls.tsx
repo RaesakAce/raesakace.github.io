@@ -1,4 +1,4 @@
-import type { Live } from "../live";
+import type { Live } from "../session/live";
 import { useEffect } from "react";
 import { Check, Radio, X, Zap } from "lucide-react";
 import { clock, graceMs, now, receive, toggle, uid } from "../game";
@@ -7,8 +7,8 @@ export function PlayerPad({ live }: { live: Live }) {
   const { game } = live;
   const mine = game.queue.find((b) => b.player === live.session.id);
   const me = game.players.find((p) => p.id === live.session.id);
-  const can = live.canBuzz;
-  const touch = live.pending ?? mine;
+  const can = live.buzzer.canBuzz;
+  const touch = live.buzzer.pending ?? mine;
   return (
     <section className="card pad">
       <div className="between">
@@ -20,23 +20,23 @@ export function PlayerPad({ live }: { live: Live }) {
         aria-label="Prenotati"
         disabled={!can}
         onPointerDown={(e) => {
-          if (e.isPrimary && e.button === 0) live.buzz(e.timeStamp);
+          if (e.isPrimary && e.button === 0) live.buzzer.buzz(e.timeStamp);
         }}
         onClick={(e) => {
-          if (e.detail === 0) live.buzz(e.timeStamp);
+          if (e.detail === 0) live.buzzer.buzz(e.timeStamp);
         }}
       >
         {mine ? <Check size={56} /> : <Zap size={56} fill="currentColor" />}
         {mine
           ? "Ricevuto"
-          : live.pending
+          : live.buzzer.pending
             ? "Invio…"
             : can
               ? "BUZZ!"
               : "Attendi"}
       </button>
       <p role="status">
-        {live.message ||
+        {live.buzzer.message ||
           (touch
             ? "Tocco locale · " + clock(touch.local)
             : game.open

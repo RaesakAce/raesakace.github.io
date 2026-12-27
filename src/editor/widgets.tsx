@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { BookOpen, Music, MapPin, ScanFace, X } from "lucide-react";
+import { X } from "lucide-react";
 import { categories, kinds, type Category, type Kind } from "../quiz/model";
-import { typeName } from "./project";
+import { typeName } from "../quiz/kinds";
+import { kindIcons } from "../ui/quiz/kindIcons";
 
 export function Modal({
   title,
@@ -49,7 +50,7 @@ export function Modal({
 }
 
 export function KindIcon({ kind }: { kind: Kind }) {
-  const Icon = [BookOpen, Music, MapPin, ScanFace][kinds.indexOf(kind)];
+  const Icon = kindIcons[kind];
   return (
     <span className={"kind-icon " + kind} title={typeName(kind)}>
       <Icon size={18} />

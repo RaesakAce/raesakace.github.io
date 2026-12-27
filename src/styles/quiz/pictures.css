@@ -1,0 +1,178 @@
+.preview {
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.preview img {
+  display: block;
+  max-height: 24svh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+.editing {
+  touch-action: none;
+  cursor: move;
+  margin-top: 0;
+}
+.editing img {
+  max-height: 42svh;
+}
+.cut {
+  position: absolute;
+  outline: 3px solid var(--yellow);
+  box-shadow: 0 0 0 2000px #151324a6;
+}
+.resize {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 34px;
+  height: 34px;
+  background: var(--yellow);
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 50%;
+  cursor: nwse-resize;
+}
+.sliders {
+  margin: 12px 0;
+}
+.sliders input {
+  border: none;
+  background: none;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+.playing .question h3 {
+  margin-top: 0;
+}
+.playing .question,
+.phone-picture,
+.playing .pad {
+  padding: 13px;
+}
+.playing .bigbuzz {
+  width: 100%;
+  margin: 10px auto 20px;
+  aspect-ratio: auto;
+  min-height: clamp(74px, 12svh, 125px);
+  flex-direction: row;
+  font-size: 29px;
+  border-radius: 26px;
+}
+.playing .bigbuzz svg {
+  width: 36px;
+}
+.playing .pad p {
+  margin: 0;
+  font-size: 14px;
+}
+.playing .pad {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+.phone-picture .between {
+  margin-bottom: 8px;
+}
+.phone-picture button {
+  font-size: 14px;
+  min-height: 34px;
+}
+.photo-scroll {
+  height: clamp(150px, 33svh, 345px);
+  overflow: auto;
+  border-radius: 11px;
+  background: #221e35;
+}
+.photo-scroll img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.enlarged .photo-scroll {
+  height: 54svh;
+}
+.enlarged img {
+  height: auto;
+  min-width: 155%;
+  width: auto;
+  max-width: 250%;
+  cursor: zoom-out;
+}
+@media (max-width: 500px) {
+  .library .categories button,
+  .kinds button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 7px;
+  }
+  .kinds button svg {
+    display: none;
+  }
+  .library h3 {
+    font-size: 16px;
+  }
+  .library .btn {
+    font-size: 16px;
+  }
+  .playing .player-score {
+    font-size: 23px;
+  }
+}
+@media (max-width: 365px) {
+  .categories,
+  .kinds {
+    grid-template-columns: 1fr;
+  }
+}
+/* Reserve the space during the reveal, so the button stays under the thumb. */
+.phone-picture > p {
+  height: calc(clamp(150px, 33svh, 345px) + 42px);
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.presenting {
+  gap: 14px;
+}
+.presenting .card:not(.modal) {
+  padding: 14px;
+}
+.presenting .switch .btn {
+  min-height: 50px;
+  margin: 12px 0 0;
+}
+.presenting .switch .note {
+  margin-top: 7px;
+  font-size: 13px;
+}
+.presenting .solution {
+  margin: 8px 0;
+  padding: 7px 12px;
+}
+.presenting .question > .note {
+  margin-top: 6px;
+}
+.presenting .readiness,
+.presenting .on-air {
+  margin: 8px 0 0;
+  padding: 7px 12px;
+}
+.presenting .preview:not(.editing) img {
+  max-height: clamp(115px, 19svh, 230px);
+}
+.presenting .finish {
+  margin-top: 12px;
+  padding-top: 8px;
+}

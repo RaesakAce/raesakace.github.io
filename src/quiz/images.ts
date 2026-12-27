@@ -18,6 +18,20 @@ export async function decode(blob: Blob) {
   }
 }
 
+// Normalize both dropped files and ZIP entries before they enter the library.
+// The prefix check filters unsupported files. The browser decoder verifies the image.
+export async function prepareOriginal(blob: Blob) {
+  if (blob.size > 16 * 1024 ** 2) throw Error("Supera 16 MiB");
+  const [prefix] = new Uint8Array(await blob.slice(0, 1).arrayBuffer());
+  const supported = [0xff, 0x89, 0x52]; // JPEG, PNG, RIFF (WebP)
+  if (!supported.includes(prefix)) throw Error("Usa JPEG, PNG o WebP");
+  try {
+    return await renderImage(blob, undefined, true);
+  } catch {
+    throw Error("Immagine illeggibile o superiore a 40 megapixel");
+  }
+}
+
 // Re-encode just the selected pixels. EXIF, filenames and pixels outside
 // the rectangle must never be embedded in the hint sent to a phone.
 export async function renderImage(blob: Blob, crop?: Crop, original = false) {

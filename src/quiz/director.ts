@@ -1,6 +1,6 @@
 import { openDB } from "idb";
 import { now, uid, record, type Session } from "../game";
-import type { HostRoom } from "../host";
+import type { HostRoom } from "../session/host";
 import {
   available,
   pick,

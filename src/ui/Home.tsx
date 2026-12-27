@@ -6,10 +6,10 @@ import {
   RotateCcw,
   NotebookPen,
 } from "lucide-react";
-import { Buzzer } from "../art";
+import { Buzzer } from "./art";
 import { create, type Session } from "../game";
-import { activate, enabled, forget, readLink } from "../relay";
-import { saved } from "../storage";
+import { activate, enabled, forget, readLink } from "../network/relay";
+import { saved } from "../session/storage";
 import { Logo } from "./Logo";
 
 const codeFromLink = () =>

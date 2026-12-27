@@ -16,8 +16,8 @@ const {
   record,
   possibleTies,
 } = await source("src/game.ts");
-const { ClockSync } = await source("src/sync.ts");
-const { updateFor, applyUpdate } = await source("src/replica.ts");
+const { ClockSync } = await source("src/network/sync.ts");
+const { updateFor, applyUpdate } = await source("src/session/replica.ts");
 assert.deepEqual(faces, [
   "Normale",
   "Normale",

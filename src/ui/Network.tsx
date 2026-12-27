@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import type { Live } from "../live";
+import type { Live } from "../session/live";
 import { now } from "../game";
-import type { Link } from "../peer";
-import { selectedRoute, type Route } from "../route";
-import { suspect } from "../sync";
+import type { Link } from "../network/peer";
+import { selectedRoute, type Route } from "../network/route";
+import { suspect } from "../network/sync";
 
 function ConnectionRoute({ link }: { link?: Link }) {
   const [sample, setSample] = useState<{ link: Link; route: Route }>();
@@ -46,7 +46,8 @@ export function playerStatus(live: Live, id: string) {
 }
 
 export function Network({ live }: { live: Live }) {
-  const { game, guest, best } = live;
+  const { game, guest } = live;
+  const best = live.buzzer.best;
   return (
     <>
       <h2>Connessioni</h2>

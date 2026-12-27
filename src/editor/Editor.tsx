@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   ChevronRight,
@@ -10,114 +10,27 @@ import {
   Upload,
 } from "lucide-react";
 import { Logo } from "../ui/Logo";
-import { readPack } from "../quiz/import";
-import { createProject, fromPack, type Project } from "./project";
-import { catalog, loadProject, removeProject, type Summary } from "./storage";
+import { useLibrary } from "./useLibrary";
 import { Modal } from "./widgets";
-import { Workspace } from "./Workspace";
+import { Workspace } from "./workspace/Workspace";
 
 export function Editor() {
-  const [items, setItems] = useState<Summary[]>([]);
-  const [opened, setOpened] = useState<{ project: Project; fresh: boolean }>();
+  const {
+    items,
+    opened,
+    busy,
+    warning,
+    open,
+    importFile,
+    remove,
+    back,
+    createProject,
+  } = useLibrary();
   const [title, setTitle] = useState("");
-  const [creating, create] = useState(false);
-  const [busy, setBusy] = useState("");
-  const [warning, warn] = useState("");
-  async function refresh() {
-    setBusy("Apertura archivio…");
-    warn("");
-    try {
-      setItems(await catalog());
-    } catch {
-      warn("Archivio locale non disponibile. Esporta lo ZIP prima di uscire.");
-    } finally {
-      setBusy("");
-    }
-  }
-  useEffect(() => {
-    void refresh();
-  }, []);
-  function start(project: Project) {
-    setOpened({ project, fresh: true });
-    create(false);
-    setTitle("");
-  }
-  async function open(id: string, copy = false) {
-    setBusy("Apertura pacchetto…");
-    warn("");
-    try {
-      const p = await loadProject(id);
-      if (copy)
-        start({
-          ...createProject((p.title + " · copia").slice(0, 2000), p.rows),
-          goal: p.goal,
-        });
-      else setOpened({ project: p, fresh: false });
-    } catch {
-      warn("Non riesco ad aprire il pacchetto. Ricarica l’elenco e riprova.");
-    } finally {
-      setBusy("");
-    }
-  }
-  async function importFile(file: File) {
-    setBusy("Lettura pacchetto…");
-    warn("");
-    try {
-      const { pack, issues } = await readPack(file, setBusy);
-      if (issues.length) {
-        const summary =
-          issues.slice(0, 6).join("\n") + (issues.length > 6 ? "\n…" : "");
-        if (!pack.domande.length) {
-          warn("Nessuna domanda valida. " + summary);
-          return;
-        }
-        if (
-          !confirm(
-            issues.length +
-              " escluse.\n" +
-              summary +
-              "\nImportare solo le " +
-              pack.domande.length +
-              " domande valide?",
-          )
-        )
-          return;
-      }
-      start(fromPack(pack));
-    } catch (e) {
-      warn(
-        e instanceof SyntaxError
-          ? "JSON non valido."
-          : (e as Error).message || "File non leggibile.",
-      );
-    } finally {
-      setBusy("");
-    }
-  }
-  async function remove(item: Summary) {
-    if (
-      !confirm(
-        "Eliminare definitivamente “" + item.title + "” da questo browser?",
-      )
-    )
-      return;
-    try {
-      await removeProject(item);
-      await refresh();
-    } catch {
-      warn("Eliminazione non riuscita. Ricarica l’elenco.");
-    }
-  }
+  const [creating, setCreating] = useState(false);
   if (opened)
     return (
-      <Workspace
-        initial={opened.project}
-        fresh={opened.fresh}
-        back={() => {
-          setOpened(undefined);
-          void refresh();
-        }}
-      />
+      <Workspace initial={opened.project} fresh={opened.fresh} back={back} />
     );
   return (
     <main className="editor projects">
@@ -139,7 +52,7 @@ export function Editor() {
           <button
             className="btn ink"
             disabled={!!busy}
-            onClick={() => create(true)}
+            onClick={() => setCreating(true)}
           >
             <Plus /> Crea pacchetto
           </button>
@@ -218,11 +131,14 @@ export function Editor() {
         </section>
       ))}
       {creating && (
-        <Modal title="Nuovo pacchetto" close={() => create(false)}>
+        <Modal title="Nuovo pacchetto" close={() => setCreating(false)}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (title.trim()) start(createProject(title.trim()));
+              if (!title.trim()) return;
+              createProject(title.trim());
+              setCreating(false);
+              setTitle("");
             }}
           >
             <label>
