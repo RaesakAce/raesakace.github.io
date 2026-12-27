@@ -1,3 +1,4 @@
+import { maxQuestions } from "../../quiz/model";
 import { strToU8, zipSync } from "fflate";
 import type { Review } from "./review";
 
@@ -23,8 +24,8 @@ export function planExport(title: string, review: Review) {
   if (!title.trim()) error = "Dai un titolo al pacchetto.";
   else if (!review.valid.length)
     error = "Completa almeno una domanda per esportare.";
-  else if (review.valid.length > 1000)
-    error = "Il gioco accetta al massimo 1000 domande.";
+  else if (review.valid.length > maxQuestions)
+    error = "Il gioco accetta al massimo " + maxQuestions + " domande.";
   else if (manifest.length > 3 * MB)
     error = "Il testo supera 3 MiB. Riduci il numero di domande.";
   else if (size > 100 * MB)

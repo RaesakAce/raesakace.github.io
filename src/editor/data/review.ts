@@ -47,6 +47,19 @@ export function inspect(
   }
 }
 
+export function duplicateKey(q: Question) {
+  // Similar subjects are a warning only. Two questions can legitimately share an answer.
+  const subject =
+    q.tipo === "multipla"
+      ? q.domanda
+      : q.tipo === "canzone"
+        ? q.titolo || q.url || q.risposta
+        : q.risposta;
+  const key =
+    q.tipo + "-" + subject.normalize().toLowerCase().replace(/\s+/g, " ");
+  return { subject, key };
+}
+
 export function review(rows: Draft[]) {
   const valid: Question[] = [],
     photos = new Map<string, Blob>(),
@@ -63,15 +76,7 @@ export function review(rows: Draft[]) {
     valid.push(q);
     matrix[categories.indexOf(q.categoria)][kinds.indexOf(q.tipo)]++;
     if ("immagine" in q) photos.set(q.immagine, draft.photo!.blob);
-    // Similar subjects are a warning only. Two questions can legitimately share an answer.
-    const subject =
-      q.tipo === "multipla"
-        ? q.domanda
-        : q.tipo === "canzone"
-          ? q.titolo || q.url || q.risposta
-          : q.risposta;
-    const key =
-      q.tipo + "-" + subject.normalize().toLowerCase().replace(/\s+/g, " ");
+    const { subject, key } = duplicateKey(q);
     const first = seen.get(key);
     if (first)
       duplicates.push("#" + first + " e #" + (i + 1) + " · " + subject);

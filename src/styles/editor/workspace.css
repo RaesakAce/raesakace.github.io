@@ -146,7 +146,7 @@
   min-height: 28px;
 }
 .ed-list {
-  max-height: max(170px, calc(100dvh - 380px));
+  max-height: max(170px, calc(100dvh - 430px));
   overflow: auto;
   position: relative;
   overscroll-behavior: contain;

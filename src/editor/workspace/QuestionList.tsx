@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { Images, Plus, Search } from "lucide-react";
+import { Images, Plus, FolderInput } from "lucide-react";
 import { label, type Draft } from "../data/project";
-import { KindIcon, Selectors } from "../widgets";
-import { all, type Filter } from "./useDrafts";
+import { KindIcon } from "../widgets";
+import { all, type Filter } from "./filters";
+import { QuestionFilters } from "./QuestionFilters";
 
 type Props = {
   count: number;
@@ -14,6 +15,7 @@ type Props = {
   pick: (id: string) => void;
   add: () => void;
   importImages: () => void;
+  importQuestions: () => void;
 };
 export function QuestionList({
   count,
@@ -25,6 +27,7 @@ export function QuestionList({
   pick,
   add,
   importImages,
+  importQuestions,
 }: Props) {
   const { category, kind, search, drafts } = filter;
   const list = useRef<HTMLDivElement>(null);
@@ -60,28 +63,15 @@ export function QuestionList({
         Nuova domanda
       </button>
 
+      <button className="btn white" onClick={importQuestions}>
+        <FolderInput /> Importa domande
+      </button>
       <button className="btn white" onClick={importImages}>
         <Images />
         Importa immagini
       </button>
 
-      <label className="ed-search">
-        <Search size={18} />
-        <input
-          aria-label="Cerca domande"
-          type="search"
-          placeholder="Cerca nelle domande…"
-          value={search}
-          onChange={(e) => filterBy({ search: e.target.value })}
-        />
-      </label>
-      <Selectors
-        filter
-        category={category}
-        kind={kind}
-        onCategory={(c) => filterBy({ category: c })}
-        onKind={(k) => filterBy({ kind: k })}
-      />
+      <QuestionFilters filter={filter} filterBy={filterBy} />
       {(category || kind || search || drafts) && (
         <button className="reset-filter" onClick={() => filterBy(all)}>
           Azzera filtri · {visible.length} risultati

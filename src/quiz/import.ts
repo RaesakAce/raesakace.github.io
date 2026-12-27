@@ -1,6 +1,6 @@
 import { unzipSync } from "fflate";
 import { prepareOriginal } from "./images";
-import type { Pack } from "./model";
+import { maxQuestions, type Pack } from "./model";
 import { check, parseQuestion, requiredText } from "./validation";
 
 const MB = 1024 ** 2;
@@ -21,7 +21,9 @@ function archive(bytes: Uint8Array) {
       paths.add(name);
       size += entry.originalSize;
       check(
-        ++count <= 1001 && size <= 160 * MB && entry.originalSize <= 16 * MB,
+        ++count <= maxQuestions + 1 &&
+          size <= 160 * MB &&
+          entry.originalSize <= 16 * MB,
         "ZIP troppo grande. Massimo 160 MB estratti e 16 MB per file.",
       );
       return true;
@@ -54,8 +56,8 @@ export async function readPack(
   check(
     Array.isArray(data.domande) &&
       data.domande.length > 0 &&
-      data.domande.length <= 1000,
-    "Servono da 1 a 1000 domande.",
+      data.domande.length <= maxQuestions,
+    "Servono da 1 a " + maxQuestions + " domande.",
   );
   const pack: Pack = { titolo, domande: [], images: new Map() };
   const issues: string[] = [],

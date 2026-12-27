@@ -31,6 +31,15 @@ Apri [Editor domande](https://git.raesak.cloud/martigiochi/#editor) dalla scherm
 Il salvataggio automatico usa IndexedDB nel browser in cui lavori. Attendi **Salvato in questo browser** prima di chiudere. Puoi riaprire, duplicare o eliminare un progetto da **I miei pacchetti**. Lo ZIP contiene solo le domande pronte e le relative immagini. Le bozze e l’obiettivo della matrice rimangono nel progetto locale. Conserva una copia dello ZIP prima di cancellare i dati del browser o cambiare dispositivo. Per lavorare senza connessione puoi usare il file autonomo `martiGiochi.html` e trasferire lo ZIP sul sito quando giochi.
 
 
+### Copiare domande da altri pacchetti
+
+1. Apri o crea il pacchetto di destinazione. In **Elenco domande** premi **Importa domande**.
+2. Scegli un altro progetto salvato nel browser, anche se contiene bozze, oppure premi **Scegli ZIP o JSON**. L’editor legge il file senza aggiungere un progetto all’archivio e segnala le domande escluse.
+3. Cerca per testo o filtra per categoria e tipo. Spunta le singole domande o usa **Seleziona visibili**. Cambiando filtro conservi le scelte precedenti. Con **Solo selezionate** puoi rivederle tutte. Se ci sono possibili doppioni rispetto alla destinazione, puoi tenerli o deselezionarli in blocco.
+4. Controlla la destinazione e premi **Importa**. Le copie vengono aggiunte in fondo, nell’ordine del pacchetto di origine, con immagini, ritagli e note. Puoi annullare l’intera importazione con **Annulla** prima di aggiungere, modificare o eliminare altre domande.
+
+Puoi ripetere l’operazione per combinare più pacchetti. Le copie sono indipendenti e rimangono disponibili anche se elimini il progetto di origine.
+
 ## Pacchetto di domande facoltativo
 
 [Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per categoria, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
@@ -123,6 +132,7 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |
 | Archivio dell’editor | `src/editor/`, `src/editor/data/` | Elenco progetti, bozze, verifica, salvataggio automatico ed esportazione ZIP |
 | Modifica | `src/editor/workspace/`, `src/editor/images/` | Selezione, filtri, moduli, annullamento e acquisizione di foto singole o in blocco |
+| Importazione selettiva | `src/editor/transfer/`, `src/editor/data/transfer.ts` | Scelta del pacchetto di origine, confronto con le domande esistenti e copia della selezione |
 | Riepiloghi | `src/editor/reports/` | Bilanciamento, anteprima giocatore e conferma di esportazione |
 | Stili | `src/styles/` | `index.css` stabilisce l’ordine dei fogli comuni, della stanza, del quiz e dell’editor |
 | Servizio TURN | `worker/` | Autorizzazione e rilascio delle credenziali temporanee |

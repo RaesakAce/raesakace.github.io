@@ -7,7 +7,9 @@ import { inspect, review } from "../data/review";
 import { KindIcon } from "../widgets";
 import { ProjectHeader } from "./ProjectHeader";
 import { QuestionList } from "./QuestionList";
-import { all, useDrafts } from "./useDrafts";
+import { useDrafts } from "./useDrafts";
+import { all } from "./filters";
+import { ImportQuestions } from "../transfer/ImportQuestions";
 import { useProject } from "../data/useProject";
 import { QuestionForm } from "./QuestionForm";
 import { BulkImport } from "../images/BulkImport";
@@ -15,7 +17,7 @@ import { Simulation } from "../reports/Simulation";
 import { Balance } from "../reports/Balance";
 import { ExportPanel } from "../reports/ExportPanel";
 
-type Panel = "balance" | "export" | "preview" | "bulk" | "";
+type Panel = "balance" | "export" | "preview" | "bulk" | "transfer" | "";
 export function Workspace({
   initial,
   fresh,
@@ -40,7 +42,7 @@ export function Workspace({
     index,
     selected,
     editing,
-    deleted,
+    lastAction,
     append,
     baseCategory,
     baseKind,
@@ -72,9 +74,13 @@ export function Workspace({
         balance={() => show("balance")}
         exportZip={() => show("export")}
       />
-      {deleted && (
+      {lastAction && (
         <div className="ed-undo between" role="status">
-          <span>Eliminata · {label(deleted.draft)}</span>
+          <span>
+            {lastAction.kind === "delete"
+              ? "Eliminata · " + label(lastAction.draft)
+              : "Domande importate · " + lastAction.count}
+          </span>
           <button onClick={drafts.undo}>
             <Undo2 size={17} />
             Annulla
@@ -95,6 +101,7 @@ export function Workspace({
           pick={drafts.pick}
           add={drafts.add}
           importImages={() => show("bulk")}
+          importQuestions={() => show("transfer")}
         />
         <div className="ed-main" ref={form}>
           {draft ? (
@@ -129,12 +136,20 @@ export function Workspace({
               <p>
                 {project.rows.length
                   ? "Puoi cambiare i filtri o creare una nuova domanda."
-                  : "Scrivi la prima domanda oppure importa più foto per creare le bozze."}
+                  : "Scrivi la prima domanda oppure importa domande o immagini."}
               </p>
             </section>
           )}
         </div>
       </div>
+      {panel === "transfer" && (
+        <ImportQuestions
+          destination={project}
+          report={report}
+          close={close}
+          add={drafts.importRows}
+        />
+      )}
       {panel === "bulk" && (
         <BulkImport
           category={baseCategory}

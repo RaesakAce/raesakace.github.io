@@ -2,6 +2,7 @@ import type { Kind } from "./kinds";
 export { kinds, type Kind } from "./kinds";
 import { random } from "../game";
 
+export const maxQuestions = 1000;
 export const categories = [
   "Anime e Manga",
   "Cultura Pop",

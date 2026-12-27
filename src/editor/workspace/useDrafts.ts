@@ -1,28 +1,18 @@
 import { useState } from "react";
-import { categories, type Category, type Kind } from "../../quiz/model";
-import { blank, searchable, type Draft } from "../data/project";
+import { categories } from "../../quiz/model";
+import { blank, type Draft } from "../data/project";
 
-export type Filter = {
-  category: Category | "";
-  kind: Kind | "";
-  search: string;
-  drafts: boolean;
-};
-export const all: Filter = {
-  category: "",
-  kind: "",
-  search: "",
-  drafts: false,
-};
-function matches(draft: Draft, filter: Filter, errors: Map<string, string>) {
-  return (
-    (!filter.category || draft.categoria === filter.category) &&
-    (!filter.kind || draft.tipo === filter.kind) &&
-    (!filter.drafts || errors.has(draft.id)) &&
-    (!filter.search.trim() ||
-      searchable(draft).includes(filter.search.trim().toLowerCase()))
-  );
-}
+import { all, matches, type Filter } from "./filters";
+
+type LastAction =
+  | { kind: "delete"; draft: Draft; index: number }
+  | {
+      kind: "import";
+      count: number;
+      previousId?: string;
+      previousFilter: Filter;
+      wasEditing: boolean;
+    };
 
 // Keep selection by ID. Completing a draft can remove it from the filtered
 // list while the presenter is still typing in its form.
@@ -35,7 +25,7 @@ export function useDrafts(
   const [selected, setSelected] = useState<string | undefined>(rows[0]?.id);
   const [editing, setEditing] = useState(false);
   const [filter, setFilter] = useState(all);
-  const [deleted, setDeleted] = useState<{ draft: Draft; index: number }>();
+  const [lastAction, setLastAction] = useState<LastAction>();
   const index = rows.findIndex((q) => q.id === selected);
   const draft = rows[index];
   const { category, kind } = filter;
@@ -50,19 +40,34 @@ export function useDrafts(
 
   function append(batch: Draft[], scope: Filter = all) {
     if (!batch.length) return;
+    if (lastAction?.kind === "import") setLastAction(undefined);
     replaceRows([...rows, ...batch]);
     setFilter(scope);
     pick(batch[0].id);
+  }
+  function importRows(batch: Draft[]) {
+    if (!batch.length) return;
+    append(batch);
+    setLastAction({
+      kind: "import",
+      count: batch.length,
+      previousId: selected,
+      previousFilter: filter,
+      wasEditing: editing,
+    });
   }
   function add() {
     append([blank(baseCategory, baseKind)], { ...all, category, kind });
   }
   function patch(update: Partial<Draft>) {
+    // Import appends a contiguous batch. Once a row changes, undoing the
+    // batch could discard edits, so offer it only until the next row change.
+    if (lastAction?.kind === "import") setLastAction(undefined);
     replaceRows(rows.map((q) => (q.id === selected ? { ...q, ...update } : q)));
   }
   function remove() {
     if (!draft) return;
-    setDeleted({ draft, index });
+    setLastAction({ kind: "delete", draft, index });
     replaceRows(rows.filter((q) => q.id !== selected));
     // Prefer the preceding visible item, even if a filter hides intermediate rows.
     const position = visible.indexOf(draft);
@@ -70,12 +75,18 @@ export function useDrafts(
     pick(next?.id, false);
   }
   function undo() {
-    if (!deleted) return;
+    if (!lastAction) return;
+    setLastAction(undefined);
+    if (lastAction.kind === "import") {
+      replaceRows(rows.slice(0, -lastAction.count));
+      setFilter(lastAction.previousFilter);
+      pick(lastAction.previousId, lastAction.wasEditing);
+      return;
+    }
     const restored = [...rows];
-    restored.splice(deleted.index, 0, deleted.draft);
+    restored.splice(lastAction.index, 0, lastAction.draft);
     replaceRows(restored);
-    setDeleted(undefined);
-    editById(deleted.draft.id);
+    editById(lastAction.draft.id);
   }
   function editById(id: string) {
     setFilter(all);
@@ -101,9 +112,10 @@ export function useDrafts(
     add,
     patch,
     remove,
-    deleted,
+    lastAction,
+    importRows,
     undo,
-    dismiss: () => setDeleted(undefined),
+    dismiss: () => setLastAction(undefined),
     baseCategory,
     baseKind,
   };
