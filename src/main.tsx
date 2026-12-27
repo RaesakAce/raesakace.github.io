@@ -7,6 +7,7 @@ import { Room } from "./ui/Room";
 import "./styles/base.css";
 import "./styles/room.css";
 import "./styles/responsive.css";
+import "./styles/quiz.css";
 
 function App() {
   const [, draw] = useReducer((x) => x + 1, 0);

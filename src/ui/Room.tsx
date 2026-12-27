@@ -3,6 +3,9 @@ import { useState } from "react";
 import { History, LogOut, QrCode, Signal, X } from "lucide-react";
 import { clock } from "../game";
 import { Queue, Scores } from "./Boards";
+import { QuestionMenu } from "./QuestionMenu";
+import { QuestionCard } from "./QuestionCard";
+import { GuestSlide } from "./Slide";
 import { Dice } from "./Dice";
 import { HostSwitch, PlayerPad } from "./Controls";
 import { Invite } from "./Invite";
@@ -13,7 +16,7 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
   const game = live.game,
     guest = live.guest;
   const [modal, show] = useState<
-      "" | "exit" | "history" | "network" | "invite"
+      "" | "exit" | "history" | "network" | "invite" | "questions"
     >(""),
     [tab, setTab] = useState("queue");
   const waiting = game.players
@@ -90,8 +93,21 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
         </p>
       )}
       <div className="dashboard">
-        <div className="controls">
-          <Dice live={live} />
+        <div
+          className={
+            "controls" +
+            (guest && game.slide
+              ? " playing"
+              : live.director.current
+                ? " presenting"
+                : "")
+          }
+        >
+          {guest && game.slide ? (
+            <GuestSlide live={live} slide={game.slide} />
+          ) : (
+            !live.director.current && <Dice live={live} />
+          )}
           {guest ? (
             <PlayerPad live={live} />
           ) : (
@@ -100,6 +116,9 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
               waiting={waiting.length > 0}
               onToggle={() => setTab("queue")}
             />
+          )}
+          {!guest && (
+            <QuestionCard live={live} menu={() => show("questions")} />
           )}
           {!guest && !live.demo && game.players.length === 0 && (
             <button
@@ -138,7 +157,9 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
       {modal && (
         <div className="shade" onClick={() => show("")}>
           <section
-            className="card modal"
+            className={
+              "card modal" + (modal === "questions" ? " question-modal" : "")
+            }
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
@@ -150,6 +171,9 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
             >
               <X />
             </button>
+            {modal === "questions" && (
+              <QuestionMenu live={live} close={() => show("")} />
+            )}
             {modal === "invite" && (
               <Invite code={game.code} invite={live.relay.invite} />
             )}

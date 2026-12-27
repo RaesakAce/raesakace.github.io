@@ -1,3 +1,5 @@
+import { Inbox } from "./quiz/media";
+import { Director } from "./quiz/director";
 import { now, type Touch, toggle, uid, type Game, type Session } from "./game";
 import { Relay } from "./relay";
 import {
@@ -24,6 +26,8 @@ import {
 // of the data channels and of the player's clock measurements.
 export class Live {
   readonly room: HostRoom;
+  readonly director: Director;
+  readonly images = new Inbox();
   readonly relay = new Relay();
   peer?: Peer;
   host?: Link;
@@ -58,6 +62,9 @@ export class Live {
     readonly draw: () => void,
   ) {
     this.room = new HostRoom(session, () => this.persist(true), draw);
+    this.director = new Director(session, this.room, draw, () =>
+      this.persist(true),
+    );
   }
 
   get warning() {
@@ -117,6 +124,7 @@ export class Live {
   }
 
   start() {
+    if (!this.guest) void this.director.restore();
     if (this.demo) {
       this.state = "Prova locale";
       this.online = true;
@@ -172,6 +180,8 @@ export class Live {
   }
 
   stop() {
+    this.director.stop();
+    this.images.clear();
     this.retired = true;
     clearInterval(this.timer);
     clearTimeout(this.reconnect);
@@ -306,6 +316,7 @@ export class Live {
     c.on("data", (data) => {
       const m = data as HostMessage;
       if (this.host !== c || !m) return;
+      if (m.type === "chunk") return void this.images.receive(m, c, this.draw);
       const at = now();
       if (m.type === "reject") {
         this.state = m.error;

@@ -18,6 +18,7 @@ html = html.replace(
     "</script></body>",
 );
 const licenses = [
+  ["fflate", "fflate/LICENSE"],
   ["PeerJS", "peerjs/LICENSE"],
   ["peerjs-js-binarypack", "peerjs-js-binarypack/LICENSE"],
   ["@msgpack/msgpack", "@msgpack/msgpack/LICENSE"],

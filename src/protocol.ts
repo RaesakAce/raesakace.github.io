@@ -5,6 +5,7 @@ import type { Update } from "./replica";
 // The game is shared. Session keys, pending touches and relay credentials stay
 // on the device that owns them. A hello identifies only the joining player.
 export type PlayerMessage =
+  | { type: "ready"; key: string }
   | { type: "hello"; id: string; token: string; name: string }
   | { type: "sync" }
   | {
@@ -17,7 +18,15 @@ export type PlayerMessage =
     }
   | { type: "buzz"; b: Buzz };
 
+export type Chunk = {
+  type: "chunk";
+  key: string;
+  index: number;
+  count: number;
+  bytes: ArrayBuffer;
+};
 export type HostMessage =
+  | Chunk
   | { type: "reject"; error: string }
   | { type: "game"; game: Game }
   | Update

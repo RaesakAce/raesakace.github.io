@@ -1,3 +1,4 @@
+import { Outbox } from "./quiz/media";
 import {
   now,
   admit,
@@ -21,6 +22,7 @@ export class HostRoom {
   readonly links = new Map<string, Link>();
   readonly stats = new Map<string, Stats>();
   private published: number;
+  readonly media: Outbox;
 
   constructor(
     private readonly session: Session,
@@ -28,6 +30,7 @@ export class HostRoom {
     private readonly draw: () => void,
   ) {
     this.published = session.game.rev;
+    this.media = new Outbox(this.links, draw);
   }
 
   private get game() {
@@ -127,9 +130,11 @@ export class HostRoom {
         old?.close();
         this.stats.set(id, { last: t2 });
         this.publish(undefined, c);
+        this.media.reconnect(c);
         return;
       }
       if (!id || this.links.get(id) !== c) return;
+      if (m.type === "ready") this.media.acknowledge(m.key, c);
       if (m.type === "sync") this.snapshot(c);
       if (m.type === "ping") {
         if (m.touch) {

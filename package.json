@@ -10,6 +10,7 @@
     "test": "npm run build && node --test --test-concurrency=1 worker/test.mjs \"tests/*.test.mjs\""
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "idb": "8.0.4",
     "lucide-react": "1.96.0",
     "peerjs": "1.5.5",

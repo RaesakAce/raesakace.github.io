@@ -1,6 +1,6 @@
 # martiGiochi!
 
-Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Nessuna domanda da caricare e nessun account.
+Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Puoi giocare senza account e caricare un pacchetto di domande se vuoi.
 
 **Per giocare dal telefono, apri [martiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
 
@@ -16,6 +16,52 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 4. A buzzer chiuso, premi **Lancia** sul dado che vuoi usare. **Modalità** mantiene le sei facce Normale, Normale, Normale, 1 v 1, Jolly e Tutti contro tutti. **Tipo di quiz** estrae Risposta Multipla, Canzoni, Dove siamo? o Chi è? con il 25% di probabilità ciascuno. I due dadi sono indipendenti. Puoi mantenere un risultato per più turni o rilanciarlo. Ogni tiro è visibile a tutti e finisce nella cronologia.
 5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura inizia un nuovo turno e cancella anche i tocchi ancora in attesa.
 6. In **Punti** usa + e − per modificare il punteggio di un punto per tocco, anche sotto zero. La cronologia mostra gli ultimi 150 eventi.
+
+## Pacchetto di domande facoltativo
+
+[Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per categoria, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
+
+1. Scegli una categoria oppure **Categoria casuale** per estrarre tra tutte le domande rimaste del tipo scelto. L’ultimo tiro del dado preseleziona il tipo. I numeri indicano quante domande restano. **Estrai domanda** apre un’anteprima privata.
+2. **Risposta Multipla** mostra al conduttore le quattro opzioni mescolate con quella corretta in verde. **Mostra ai giocatori** invia testo e opzioni nello stesso ordine. I giocatori si prenotano e rispondono a voce. A buzzer chiuso puoi premere **Rivela risposta**.
+3. **Canzoni** lascia titolo, link e soluzione sul tablet. Fai partire il brano dal tuo lettore o usa **Apri canzone** se hai inserito un link. Torna alla partita e premi **Segna usata** quando hai finito.
+4. **Dove siamo?** usa **Prepara immagine** per trasferire la foto. Attendi le conferme e premi **Mostra a tutti**. Puoi ritentare l’invio oppure procedere con **Mostra comunque** se manca qualcuno. I giocatori possono ingrandire la foto.
+5. **Chi è?** permette di spostare e ridimensionare il ritaglio con il dito. **Prepara dettaglio** invia solo il ritaglio. Mostralo per la manche da 2 punti. Se serve un secondo indizio, chiudi il buzzer, premi **Prepara intera**, mostrala e riapri per 1 punto.
+
+Apri e chiudi il buzzer quando vuoi. La domanda rimane sullo schermo per più turni. Assegna sempre i punti a mano. Una domanda mostrata o saltata esce dal mazzo. **Termina domanda** pulisce i telefoni. **Rimetti nel mazzo** la rende di nuovo disponibile. Da **Gestisci pacchetto** puoi ricominciare il mazzo, cambiarlo o rimuoverlo mantenendo i punti.
+
+### Preparare una serata
+
+Scompatta lo ZIP di esempio per usare `quiz.json` come modello. Puoi anche importare un singolo JSON per le sole domande di testo. Salva il file in UTF-8. Ecco un esempio minimo.
+
+```json
+{
+  "version": 1,
+  "titolo": "Serata fra amici",
+  "domande": [
+    {
+      "id": "q1", "categoria": "Cultura Pop", "tipo": "multipla",
+      "domanda": "Quante corde ha di solito una chitarra classica?",
+      "corretta": "6", "errate": ["4", "5", "7"]
+    }
+  ]
+}
+```
+
+Per ogni domanda scegli un `id` testuale univoco e una `categoria` fra **Anime e Manga**, **Cultura Pop**, **Lungometraggi animati**, **Videogiochi**, **Serie TV**. Puoi aggiungere i testi privati `note` e `opera`.
+
+| `tipo` | Campi da inserire | Facoltativi |
+| --- | --- | --- |
+| `multipla` | `domanda`, `corretta`, `errate` con tre stringhe diverse | |
+| `canzone` | `risposta` | `titolo`, `url` HTTPS |
+| `luogo` | `risposta`, `immagine` | |
+| `personaggio` | `risposta`, `immagine` | `crop` |
+
+Per le immagini inserisci un percorso relativo come `immagini/ritratto.jpg` rispettando maiuscole e minuscole. Comprimi insieme il file `quiz.json` e la cartella delle immagini. Per suggerire un ritaglio usa per esempio `"crop": {"x": 0.1, "y": 0.2, "larghezza": 0.3, "altezza": 0.4}`. Le coordinate partono in alto a sinistra e sono frazioni delle dimensioni della foto. Puoi sempre regolarle sul tablet.
+
+Ogni serata accetta da 1 a 1000 domande, testi fino a 2000 caratteri, file JSON fino a 3 MiB, ZIP fino a 100 MiB, contenuti utili fino a 160 MiB estratti e immagini JPEG, PNG o WebP fino a 16 MiB e 40 megapixel ciascuna. Se solo alcune domande hanno problemi, verifica il rapporto e scegli se usare quelle valide.
+
+Il pacchetto resta nel browser del presentatore, salvato in IndexedDB per la ripresa della stanza. Conserva lo ZIP originale. Se il salvataggio del pacchetto fallisce, l’app avvisa e puoi continuare in memoria. In solitaria il pacchetto è temporaneo. Le immagini viaggiano via WebRTC in blocchi, ricodificate senza nomi dei file e metadati. **Prepara** consegna già i pixel ai dispositivi prima della visualizzazione coordinata. Con giocatori fidati è un modo per ridurre le differenze di latenza. Aspetta la fine della manche sul dettaglio prima di preparare la foto intera.
+
 
 ## Recupero e precisione
 
@@ -57,12 +103,13 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | --- | --- | --- |
 | Interfaccia | `src/main.tsx`, `src/ui/`, `src/styles/` | Avvio e chiusura della sessione, schermate e stili |
 | Partita | `src/game.ts`, `src/replica.ts` | Regole, coda, punteggi, cronologia e aggiornamenti incrementali |
+| Domande | `src/quiz/` | Importazione e verifica del mazzo, estrazione, ritaglio e trasferimento immagini |
 | Presentatore | `src/host.ts` | Ingressi, sostituzione dei canali, prima ricezione dei tocchi e conferme |
 | Comunicazione | `src/live.ts`, `src/protocol.ts`, `src/peer.ts` | Ciclo della connessione, tipi dei messaggi, ritrasmissioni e recupero del signaling |
 | Tempo e salvataggi | `src/sync.ts`, `src/storage.ts` | Stima dello scarto tra orologi e recupero della sessione |
 | TURN | `src/relay.ts`, `src/route.ts`, `worker/` | Accesso privato, inviti temporanei e rilevamento del percorso effettivo |
 
-Il presentatore condivide solo `Game`. L’identità, i dati per il rientro e le ricevute in attesa restano nella `Session` locale. Il relay gestisce le proprie credenziali separatamente. Per mantenere la compatibilità con le stanze esistenti, conserva i prefissi di PeerJS e del database quando cambi l’interfaccia.
+Il presentatore condivide lo stato `Game` e le immagini preparate. Il mazzo resta privato. L’identità, i dati per il rientro e le ricevute in attesa restano nella `Session` locale. Il relay gestisce le proprie credenziali separatamente. Per mantenere la compatibilità con le stanze esistenti, conserva i prefissi di PeerJS e del database quando cambi l’interfaccia.
 
 I test in `tests/` coprono regole, replica, salvataggi, rientro e connessioni. Per ripetere una prova specifica, ad esempio quella del rientro, usa `node --test tests/resume.test.mjs`. I test che aprono l’interfaccia usano `martiGiochi.html` e richiedono una build aggiornata. I test del Worker usano risposte simulate e si eseguono anche senza account Cloudflare. Modifica i sorgenti e rigenera con `npm run build` sia `dist/` sia il file autonomo.
 

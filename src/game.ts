@@ -1,3 +1,4 @@
+import type { Progress, Slide } from "./quiz/model";
 export const faces = [
   "Normale",
   "Normale",
@@ -44,6 +45,7 @@ export type Game = {
   rolls: number;
   // Absent until the first quiz roll, including in games saved before this die.
   quiz?: { type: (typeof quizTypes)[number]; rolls: number };
+  slide?: Slide;
   queue: Buzz[];
   history: Entry[];
 };
@@ -57,6 +59,7 @@ export type Session = {
   keys: Record<string, string>;
   pending?: Touch | Buzz;
   receipts?: Record<string, Touch & { arrived: number }>;
+  deck?: Progress;
   savedAt?: number;
 };
 export const now = () => performance.timeOrigin + performance.now();
