@@ -7,6 +7,10 @@ import { Queue, Scores } from "./Boards";
 import { QuestionMenu } from "./quiz/QuestionMenu";
 import { QuestionCard } from "./quiz/QuestionCard";
 import { GuestSlide } from "./quiz/Slide";
+import { ChoiceMenu, type Choice } from "./setup/ChoiceMenu";
+import { CategoryButton } from "./setup/Category";
+import { Turn, GuestContext } from "./turn/Turn";
+import { Order } from "./turn/Order";
 import { Dice } from "./Dice";
 import { HostSwitch, PlayerPad } from "./Controls";
 import { Invite } from "./Invite";
@@ -17,7 +21,14 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
   const game = live.game,
     guest = live.guest;
   const [modal, show] = useState<
-      "" | "exit" | "history" | "network" | "invite" | "questions"
+      | ""
+      | "exit"
+      | "history"
+      | "network"
+      | "invite"
+      | "questions"
+      | "order"
+      | Choice
     >(""),
     [tab, setTab] = useState("queue");
   useEffect(() => {
@@ -107,10 +118,18 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
                 : "")
           }
         >
+          {guest ? (
+            <GuestContext live={live} />
+          ) : (
+            <div className="host-context card">
+              <Turn live={live} edit={() => show("order")} />
+              <CategoryButton live={live} open={() => show("category")} />
+            </div>
+          )}
           {guest && game.slide ? (
             <GuestSlide live={live} slide={game.slide} />
           ) : (
-            !live.director.current && <Dice live={live} />
+            !live.director.current && <Dice live={live} choose={show} />
           )}
           {guest ? (
             <PlayerPad live={live} />
@@ -173,6 +192,10 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
             >
               <X />
             </button>
+            {modal === "order" && <Order live={live} close={() => show("")} />}
+            {(modal === "mode" || modal === "kind" || modal === "category") && (
+              <ChoiceMenu live={live} choice={modal} close={() => show("")} />
+            )}
             {modal === "questions" && (
               <QuestionMenu live={live} close={() => show("")} />
             )}

@@ -1,6 +1,6 @@
 import { QueueActions } from "./round/Scoring";
 import type { Live } from "../session/live";
-import { Clock3, Minus, Plus, Radio, Trophy, Users } from "lucide-react";
+import { Clock3, Mic, Minus, Plus, Radio, Trophy, Users } from "lucide-react";
 import { maxPlayers, clock, possibleTies, score } from "../game";
 import { playerStatus } from "./Network";
 
@@ -16,7 +16,7 @@ export function Queue({ live, waiting }: { live: Live; waiting: string[] }) {
         <Clock3 /> Prenotazioni <small>{game.queue.length}</small>
       </h2>
       {prior && game.queue.length > 0 && (
-        <p className="note">Coda del turno precedente</p>
+        <p className="note">Coda dell’apertura precedente</p>
       )}
       {waiting.length > 0 && (
         <p role="status" className="note">
@@ -124,6 +124,9 @@ export function Scores({ live }: { live: Live }) {
           <div className="row" key={p.id}>
             <div className="grow">
               <strong>
+                {p.id === game.turn && (
+                  <Mic className="turn-mic" aria-label="Di turno" size={18} />
+                )}
                 {p.name}
                 {p.id === live.session.id ? " (tu)" : ""}
               </strong>

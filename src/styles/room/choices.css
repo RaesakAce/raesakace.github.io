@@ -1,0 +1,139 @@
+.category-button,
+.active-category {
+  border-top: 2px solid var(--ink);
+  background: var(--lav);
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  justify-content: space-between;
+  font-size: 17px;
+}
+.category-button {
+  min-height: 54px;
+}
+.category-button:disabled {
+  opacity: 1;
+}
+.category-button b,
+.choice-menu b {
+  font-size: 13px;
+  background: #fff9;
+  border-radius: 8px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.category-button .dice-label {
+  margin-left: 35px;
+  font-size: 10px;
+}
+.category-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  line-height: 1.12;
+  min-width: 0;
+}
+.category-name svg {
+  background: white;
+  border-radius: 8px;
+  padding: 4px;
+  width: 28px;
+  height: 28px;
+}
+.category-name[data-category="Anime e Manga"] svg {
+  background: #ffbfce;
+}
+.category-name[data-category="Cultura Pop"] svg {
+  background: var(--yellow);
+}
+.category-name[data-category="Lungometraggi animati"] svg {
+  background: #ffb98e;
+}
+.category-name[data-category="Videogiochi"] svg {
+  background: var(--mint);
+}
+.category-name[data-category="Serie TV"] svg {
+  background: #a9deff;
+}
+.active-category {
+  padding-block: 5px;
+  font-size: 15px;
+}
+.guest-context .category-name svg {
+  width: 23px;
+  height: 23px;
+  padding: 2px;
+}
+.choice-menu {
+  display: grid;
+  gap: 8px;
+}
+.choice-menu button {
+  min-height: 50px;
+  border-radius: 12px;
+  padding: 7px 10px;
+  border: 2px solid #dedbe2;
+  background: white;
+  text-align: left;
+  justify-content: flex-start;
+}
+.choice-menu b {
+  background: #ede9ff;
+}
+.choice-menu button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--lav);
+  box-shadow: 1px 2px var(--ink);
+}
+.choice-menu .roll-choice {
+  background: var(--yellow);
+  border-color: var(--ink);
+  justify-content: center;
+  margin-top: 4px;
+}
+.choice-context {
+  margin: 0 0 14px;
+}
+.dice h2:has(.pick-die) {
+  margin: 0;
+}
+.pick-die {
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  width: 100%;
+  min-height: 42px;
+  padding: 0;
+  justify-content: space-between;
+  gap: 3px;
+}
+.draw-current {
+  margin-block: -4px;
+  min-height: 58px;
+}
+.draw-current small {
+  text-wrap: balance;
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  margin-top: 2px;
+}
+@container (max-width:366px) {
+  .pick-die {
+    font-size: 17px;
+  }
+  .pick-die svg {
+    width: 15px;
+  }
+}
+@container (max-width:310px) {
+  .pick-die {
+    font-size: 16px;
+  }
+  .dice .btn {
+    font-size: 14px;
+    padding: 7px 8px;
+  }
+}

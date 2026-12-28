@@ -1,6 +1,6 @@
 import { Dices, Shuffle } from "lucide-react";
-import { reroll } from "../../quiz/draw";
-import { typeName } from "../../quiz/kinds";
+import { pool, reroll } from "../../quiz/draw";
+import { typeName, kindForRoll } from "../../quiz/kinds";
 import type { Category, Kind } from "../../quiz/model";
 import type { Live } from "../../session/live";
 export function QuickDraw({ live }: { live: Live }) {
@@ -9,7 +9,10 @@ export function QuickDraw({ live }: { live: Live }) {
   const last = director.pack?.domande.find(
     (q) => q.id === director.progress?.last,
   );
-  if (!remaining.length) return null;
+  const category = game.category ?? "";
+  const selected = game.quiz?.type && kindForRoll(game.quiz.type);
+  const scoped = pool(remaining, category)!;
+  if (!scoped.length) return null;
   function shortcut(label: string, c: Category | "", k: Kind | "") {
     const count = remaining.filter(
       (q) => (!c || q.categoria === c) && (!k || q.tipo === k),
@@ -17,7 +20,7 @@ export function QuickDraw({ live }: { live: Live }) {
     return (
       <button
         disabled={director.disabled || !count}
-        onClick={() => director.select(c, k)}
+        onClick={() => director.extract(c, k)}
       >
         {label} <b>{count}</b>
       </button>
@@ -36,12 +39,16 @@ export function QuickDraw({ live }: { live: Live }) {
       <div>
         {last && (
           <>
-            {shortcut("Prossima domanda", last.categoria, last.tipo)}
-            {shortcut("Stessa categoria", last.categoria, "")}
-            {shortcut("Stesso tipo", "", last.tipo)}
+            {shortcut(
+              "Prossima domanda",
+              category || last.categoria,
+              category ? (selected ?? last.tipo) : last.tipo,
+            )}
+            {!category && shortcut("Stessa categoria", last.categoria, "")}
+            {!category && shortcut("Stesso tipo", "", last.tipo)}
           </>
         )}
-        {shortcut("Casuale", "", "")}
+        {shortcut(category ? "Stessa categoria" : "Casuale", category, "")}
       </div>
       <button
         className="reroll"
@@ -49,7 +56,7 @@ export function QuickDraw({ live }: { live: Live }) {
         onClick={() => {
           const kind = reroll(game, remaining);
           if (kind) {
-            director.select("", kind);
+            director.extract(category, kind);
             live.room.publish();
           }
         }}

@@ -50,11 +50,13 @@ export function PlayerPad({ live }: { live: Live }) {
       <p role="status">
         {excluded
           ? "Hai già risposto. Attendi la prossima apertura."
-          : live.buzzer.message ||
+          : (live.buzzer.message === "Turno superato"
+              ? "Apertura precedente"
+              : live.buzzer.message) ||
             (touch
               ? "Tocco locale · " + clock(touch.local)
               : game.open
-                ? "Turno " + game.round + " · Buzzer aperto"
+                ? "Apertura " + game.round + " · Buzzer aperto"
                 : "Il buzzer è chiuso")}
       </p>
     </section>
@@ -105,7 +107,7 @@ export function HostSwitch({
         <h2>
           <Radio /> Buzzer
         </h2>
-        <b>{game.round ? "Turno " + game.round : "In attesa"}</b>
+        <b>{game.round ? "Apertura " + game.round : "In attesa"}</b>
       </div>
       <button
         className={"btn " + (game.open ? "red" : "mint")}

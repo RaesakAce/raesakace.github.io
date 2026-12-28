@@ -1,6 +1,6 @@
 import { quizTypes } from "./quiz/kinds";
 export { quizTypes };
-import type { Progress, Slide } from "./quiz/model";
+import type { Category, Progress, Slide } from "./quiz/model";
 export const faces = [
   "Normale",
   "Normale",
@@ -42,10 +42,20 @@ export type Game = {
   open: boolean;
   opened: number;
   closed: number;
+  // The speaker is informational. Only roundId identifies a buzzer opening.
+  turn?: string;
+  category?: Category;
+  // Only for the current question when drawing without a fixed category.
+  drawnCategory?: Category;
+  modeManual?: boolean;
   mode: string;
   rolls: number;
-  // Absent until the first quiz roll, including in games saved before this die.
-  quiz?: { type: (typeof quizTypes)[number]; rolls: number };
+  // Changing category may clear the selection without losing the roll count.
+  quiz?: {
+    type?: (typeof quizTypes)[number];
+    rolls: number;
+    source?: "manual" | "deck";
+  };
   slide?: Slide;
   queue: Buzz[];
   passed?: string[];
@@ -63,6 +73,7 @@ export type Session = {
   keys: Record<string, string>;
   pending?: Touch | Buzz;
   receipts?: Record<string, Touch & { arrived: number }>;
+  turnOrder?: string[];
   deck?: Progress;
   timer?: import("./session/timer").TimerSettings;
   countdownEnabled?: boolean;
@@ -151,7 +162,7 @@ export function toggle(g: Game, at = now(), excludePassed = false) {
   if (g.open) {
     g.open = false;
     g.closed = at;
-    record(g, "Buzzer chiuso · turno " + g.round);
+    record(g, "Buzzer chiuso · apertura " + g.round);
   } else {
     const skipped = excludePassed ? passedPlayers(g) : [];
     if (excludePassed && skipped.length >= g.players.length) return;
@@ -165,7 +176,7 @@ export function toggle(g: Game, at = now(), excludePassed = false) {
     g.closed = 0;
     record(
       g,
-      "Buzzer aperto · turno " +
+      "Buzzer aperto · apertura " +
         g.round +
         (skipped.length
           ? " · Esclusi " + skipped.map((p) => p.name).join(", ")
@@ -187,16 +198,17 @@ export function pass(g: Game, id: string) {
   record(g, player.name + (restore ? " torna in coda" : " ha già risposto"));
 }
 export function roll(g: Game) {
-  if (g.open) return;
+  if (g.open || g.countdown) return;
+  delete g.modeManual;
   g.mode = faces[random(faces.length)];
   g.rolls++;
-  record(g, "Dado " + g.rolls + " · " + g.mode);
+  record(g, "Modalità · tiro " + g.rolls + " · " + g.mode);
 }
 export function rollQuiz(
   g: Game,
   choices: readonly (typeof quizTypes)[number][] = quizTypes,
 ) {
-  if (g.open || !choices.length) return;
+  if (g.open || g.countdown || !choices.length) return;
   g.quiz = {
     type: choices[random(choices.length)],
     rolls: (g.quiz?.rolls ?? 0) + 1,
@@ -259,7 +271,7 @@ export function receive(g: Game, b: Buzz, arrived = now()) {
   g.queue.sort((a, c) => a.time - c.time);
   record(
     g,
-    "Turno " +
+    "Apertura " +
       g.round +
       " · " +
       p.name +

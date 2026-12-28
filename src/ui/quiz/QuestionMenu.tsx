@@ -13,15 +13,22 @@ export function QuestionMenu({ live, close }: Props) {
   const director = live.director;
   const [view, setView] = useState<View>();
   const [loading, setLoading] = useState(false);
-  const [category, setCategory] = useState<Category | "">("");
+  const [category, setCategory] = useState<Category | "">(
+    live.game.category ?? "",
+  );
   const remaining = director.remaining;
   const [choice, setKind] = useState<Kind>();
   const die = live.game.quiz?.type;
-  const kind =
-    choice ?? (die && kindForRoll(die)) ?? remaining[0]?.tipo ?? "multipla";
+
   const matches = remaining.filter(
     (q) => !category || q.categoria === category,
   );
+  const selected = die && kindForRoll(die);
+  const kind =
+    choice ??
+    (matches.some((q) => q.tipo === selected) ? selected : undefined) ??
+    matches[0]?.tipo ??
+    "multipla";
   const count = matches.filter((q) => q.tipo === kind).length;
   return (
     <div className="library">
@@ -32,7 +39,7 @@ export function QuestionMenu({ live, close }: Props) {
         <ImportPack
           live={live}
           back={() => {
-            setCategory("");
+            setCategory(live.game.category ?? "");
             setKind(undefined);
             setLoading(false);
           }}
@@ -78,7 +85,17 @@ export function QuestionMenu({ live, close }: Props) {
                       key={c}
                       aria-pressed={category === c}
                       disabled={!n}
-                      onClick={() => setCategory(c)}
+                      onClick={() => {
+                        setCategory(c);
+                        if (
+                          choice &&
+                          !remaining.some(
+                            (q) =>
+                              (!c || q.categoria === c) && q.tipo === choice,
+                          )
+                        )
+                          setKind(undefined);
+                      }}
                     >
                       {c || "Categoria casuale"}
                       <b>{n}</b>
@@ -116,7 +133,7 @@ export function QuestionMenu({ live, close }: Props) {
                 className="btn yellow"
                 disabled={director.disabled || !count}
                 onClick={() => {
-                  director.select(category, kind);
+                  director.extract(category, kind);
                   close();
                 }}
               >

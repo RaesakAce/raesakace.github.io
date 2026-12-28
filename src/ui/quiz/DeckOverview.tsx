@@ -41,7 +41,7 @@ function Matrix({ director, close }: Props) {
                   disabled={!count || director.disabled}
                   aria-label={[c, typeName(k), count].join(" · ")}
                   onClick={() => {
-                    director.select(c, k);
+                    director.extract(c, k);
                     close();
                   }}
                 >

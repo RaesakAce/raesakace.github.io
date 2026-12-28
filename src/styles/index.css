@@ -15,3 +15,5 @@
 
 @import "./room/round.css";
 @import "./quiz/deck.css";
+@import "./room/turn.css";
+@import "./room/choices.css";

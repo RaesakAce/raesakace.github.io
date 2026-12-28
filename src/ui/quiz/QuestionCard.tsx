@@ -45,7 +45,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
   return (
     <section className="card question">
       <div className="dice-label">
-        {q.categoria} · {typeName(q.tipo)}
+        {typeName(q.tipo)}
         {live.game.mode && " · " + live.game.mode}
       </div>
       {q.tipo === "multipla" && (

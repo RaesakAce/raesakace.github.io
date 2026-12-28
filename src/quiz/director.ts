@@ -1,3 +1,5 @@
+import { keepAvailableType } from "./draw";
+import { typeName } from "./kinds";
 import { library } from "./library";
 import { now, uid, record, toggle, type Session } from "../game";
 import type { HostRoom } from "../session/host";
@@ -87,7 +89,11 @@ export class Director {
   }
   private clearAttempts() {
     this.room.timer?.reset();
-    const changed = this.game.passed?.length || this.game.excluded?.length;
+    const changed =
+      this.game.passed?.length ||
+      this.game.excluded?.length ||
+      !!this.game.drawnCategory;
+    delete this.game.drawnCategory;
     delete this.game.passed;
     delete this.game.excluded;
     return changed;
@@ -115,7 +121,14 @@ export class Director {
       this.session.deck = pack ? { key, used: [], flags } : undefined;
       const shown = this.clearAttempts() || !!this.visible;
       delete this.game.slide;
-      this.update(shown ? "Domanda terminata" : undefined);
+      const kept = keepAvailableType(this.game, pack?.domande);
+      this.update(
+        !kept
+          ? "Tipo di quiz non disponibile nel nuovo mazzo"
+          : shown
+            ? "Domanda terminata"
+            : undefined,
+      );
       if (previous && this.session.role !== "demo") {
         void library()
           .then((db) => db.delete("packs", previous))
@@ -139,14 +152,40 @@ export class Director {
     deck.used = deck.used.filter((x) => x !== id);
     this.update();
   }
-  select(category: Category | "", kind: Kind | "") {
+  // Keep the low-level preview private, including when used without the dice.
+  select(category: Category | "", kind: Kind | "", announce = false) {
     if (!this.progress || this.disabled || this.active) return;
     const q = pick(this.remaining, category, kind);
     if (!q) return;
     this.error = "";
     this.progress.active = prepare(q);
     this.progress.previousRound = this.game.round;
-    this.update(this.clearAttempts() ? "Nuova domanda" : undefined);
+    const changed = this.clearAttempts();
+    const type = typeName(q.tipo);
+    if (
+      announce &&
+      (!category ||
+        this.game.category !== category ||
+        this.game.quiz?.type !== type)
+    ) {
+      // Only publish the two labels. A wildcard draw must not lock later
+      // draws to the category that happened to come up this time.
+      if (category) this.game.category = category;
+      else {
+        delete this.game.category;
+        this.game.drawnCategory = q.categoria;
+      }
+      if (this.game.quiz?.type !== type)
+        this.game.quiz = {
+          type,
+          rolls: this.game.quiz?.rolls ?? 0,
+          source: "deck",
+        };
+      this.update("Estrazione · " + q.categoria + " · " + type);
+    } else this.update(changed ? "Nuova domanda" : undefined);
+  }
+  extract(category: Category | "", kind: Kind | "") {
+    this.select(category, kind, true);
   }
   private markUsed() {
     if (
