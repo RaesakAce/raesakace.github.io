@@ -12,7 +12,6 @@ export const faces = [
 // Only the first arrival must meet this deadline. A clock correction can
 // complete later if the host still has the same round and its receipt.
 export const graceMs = 500;
-export const maxPlayers = 12;
 export const historyLimit = 150;
 
 export type Player = { id: string; name: string; score: number };
@@ -149,8 +148,6 @@ export function admit(s: Session, id: string, token: string, name: string) {
   if (s.keys[id])
     return s.keys[id] === token ? "" : "Identità non riconosciuta.";
   const g = s.game;
-  if (g.players.length >= maxPlayers)
-    return `Stanza piena. Massimo ${maxPlayers} giocatori.`;
   if (g.players.some((p) => p.name.toLowerCase() === name.trim().toLowerCase()))
     return "Nome già in uso. Scegline un altro.";
   s.keys[id] = token;

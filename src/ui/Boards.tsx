@@ -1,7 +1,7 @@
 import { QueueActions } from "./round/Scoring";
 import type { Live } from "../session/live";
 import { Clock3, Mic, Minus, Plus, Radio, Trophy, Users } from "lucide-react";
-import { maxPlayers, clock, possibleTies, score } from "../game";
+import { clock, possibleTies, score } from "../game";
 import { playerStatus } from "./Network";
 
 export function Queue({ live, waiting }: { live: Live; waiting: string[] }) {
@@ -109,7 +109,7 @@ export function Scores({ live }: { live: Live }) {
       <h2>
         <Trophy /> Punteggi{" "}
         <small>
-          {players.length}/{maxPlayers}
+          {players.length} {players.length === 1 ? "giocatore" : "giocatori"}
         </small>
       </h2>
       {!players.length && (

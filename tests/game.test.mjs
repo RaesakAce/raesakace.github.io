@@ -60,13 +60,14 @@ assert.deepEqual(sample(1000, 1130, 1135, 1065), {
 });
 const host = create("host"),
   g = host.game;
-for (let i = 0; i < 12; i++)
+const playerCount = 32;
+for (let i = 0; i < playerCount; i++)
   assert.equal(admit(host, uid(), uid(), "Giocatore " + i), "");
-assert.match(admit(host, uid(), uid(), "Extra"), /piena/);
+assert.match(admit(host, uid(), uid(), "Giocatore 16"), /già in uso/);
 const [a, b] = g.players;
 score(g, a.id, -1);
 assert.equal(admit(host, a.id, host.keys[a.id], a.name), "");
-assert.equal(g.players.length, 12);
+assert.equal(g.players.length, playerCount);
 assert.equal(a.score, -1);
 roll(g);
 toggle(g);
@@ -147,7 +148,10 @@ for (const player of g.players) {
   const buzz = { ...touch(player, 0), round: g.round };
   assert.equal(receive(g, buzz), "");
   const change = updateFor(g, buzz);
-  bytes += Buffer.byteLength(JSON.stringify(change)) * 12;
+  // A single reservation must stay small even with a large roster and full history.
+  const size = Buffer.byteLength(JSON.stringify(change));
+  assert.ok(size < 550);
+  bytes += size * playerCount;
   assert.equal(
     applyUpdate(replica, { ...change, rev: change.rev + 1 }),
     undefined,
@@ -155,9 +159,8 @@ for (const player of g.players) {
   replica = applyUpdate(replica, change);
   assert.deepEqual(replica, g);
 }
-assert.ok(bytes < 80000);
 console.log(
   "OK · delta con cronologia piena:",
   bytes,
-  "byte JSON per 12 tocchi × 12 destinatari",
+  `byte JSON per ${playerCount} tocchi × ${playerCount} destinatari`,
 );

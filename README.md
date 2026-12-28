@@ -1,6 +1,6 @@
 # martiGiochi™
 
-Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Puoi giocare senza account e caricare un pacchetto di domande se vuoi.
+Quiz a voce senza un limite fisso al numero di giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Puoi giocare senza account e caricare un pacchetto di domande se vuoi.
 
 **Per giocare dal telefono, apri [martiGiochi™](https://play.martigiochi.net/).**
 
@@ -135,13 +135,19 @@ Il sito resta utilizzabile senza attivazione. Se il Worker è irraggiungibile l�
 - Il Worker `martigiochi-turn` è separato da GitHub Pages. Per aggiornare il codice su un account già configurato, dalla cartella `worker` esegui `npx wrangler deploy --keep-vars` usando l’account corretto. Le impostazioni sono in `wrangler.jsonc`. Configura come segreti Workers `TURN_KEY_ID`, `TURN_KEY_API_TOKEN`, `HOST_HASH` e `INVITE_SECRET`. Non inserirli nella build, nel repository o nelle variabili Vite.
 - Per cambiare attivazione genera 32 byte casuali, codificali in esadecimale minuscolo e usa come `HOST_HASH` il digest SHA-256 esadecimale di quel testo UTF-8. Il QR privato punta al sito con il frammento `#attiva=` seguito dal testo casuale. Ruota anche `INVITE_SECRET` con altri 32 byte casuali per invalidare gli inviti. Per bloccare il rilascio di nuove credenziali puoi disabilitare il Worker. Le credenziali già rilasciate hanno una propria scadenza.
 
+## Gruppi numerosi
+
+Il numero in **Punteggi** indica i giocatori registrati nella stanza, compresi quelli temporaneamente disconnessi. Il presentatore mantiene una connessione WebRTC per giocatore. Quando tutti si prenotano, il tablet invia ogni aggiornamento della coda a tutti i partecipanti. Le immagini vengono compresse e inviate separatamente a ciascuno.
+
+Per giocare in 16 o più, prova un giro di buzzer tutti insieme e una domanda con immagine sulla rete della serata. **Prepara immagine** permette di aspettare la conferma di tutti i telefoni prima di mostrare l’indizio. La capacità effettiva dipende dalla rete e dal dispositivo del presentatore.
+
 ## Verifica su dispositivi reali
 
 Prova una prenotazione contemporanea su Wi-Fi e rete mobile, poi un cambio di rete e un blocco schermo. Controlla la conferma “Ricevuto”, il ritorno online e il punteggio. Ricarica infine il telefono dell’admin e riprendi la stanza. Ripeti con VPN attiva e disattivata se necessario.
 
 ## Sviluppo
 
-Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), esegui `npm ci`, poi `npm run dev`. Per la versione statica usa `npm run build`. Il comando `npm test` comprende compilazione TypeScript, build Vite, test di sincronizzazione e storage e una partita con 12 giocatori in jsdom. Il trasporto simulato perde e duplica messaggi, ritarda le consegne e riproduce un salto di revisione, una replica obsoleta, la perdita del signaling e il recupero di un tocco dopo refresh.
+Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), esegui `npm ci`, poi `npm run dev`. Per la versione statica usa `npm run build`. Il comando `npm test` comprende compilazione TypeScript, build Vite, test di sincronizzazione e storage e una partita con 20 giocatori in jsdom. Un test separato verifica gli aggiornamenti della coda con 32 giocatori e la cronologia piena. Il trasporto simulato perde e duplica messaggi, ritarda le consegne e riproduce un salto di revisione, una replica obsoleta, la perdita del signaling e il recupero di un tocco dopo refresh.
 
 ### Mappa del codice
 

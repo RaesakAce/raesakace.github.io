@@ -8,6 +8,15 @@ import {
   session,
   waitFor,
 } from "./browser.mjs";
+const playerCount = 20;
+
+// The home screen renders before the saved session is read from storage.
+async function resume(app, code, name) {
+  const label = "Riprendi " + code + " · " + name;
+  await waitFor(() => app.text().includes(label), label);
+  await app.click(label);
+}
+
 try {
   let admin = await browser();
   assert.equal(admin.doc.querySelector(".logo").textContent, "martiGiochi™");
@@ -31,7 +40,7 @@ try {
   // Hold all clock replies until the turn is open on every phone.
   network.deliver = (_, m) => (m.type === "pong" ? [] : [1]);
   const clients = await Promise.all(
-    Array.from({ length: 12 }, async (_, i) => {
+    Array.from({ length: playerCount }, async (_, i) => {
       const client = await browser("?stanza=" + code);
       client.write("Nome" + i);
       await pause();
@@ -40,9 +49,10 @@ try {
     }),
   );
   await waitFor(
-    () => admin.doc.querySelectorAll(".points").length === 12,
-    "12 ingressi",
+    () => admin.doc.querySelectorAll(".points").length === playerCount,
+    `${playerCount} ingressi`,
   );
+  assert.ok(admin.text().includes(`${playerCount} giocatori`));
   await admin.click("Lancia tipo di quiz");
   const quiz = session(admin).game.quiz;
   await waitFor(
@@ -129,7 +139,7 @@ try {
   console.log(
     "OK · buzzer durante il sync, orologi sfalsati, ordine corretto dopo la chiusura",
   );
-  assert.equal(admin.doc.querySelectorAll(".points").length, 12);
+  assert.equal(admin.doc.querySelectorAll(".points").length, playerCount);
   await admin.click("Apri buzzer");
   const hostPeer = peers.get("scatto-v1-" + code);
   const oldSnapshot = JSON.parse(
@@ -153,10 +163,12 @@ try {
   await Promise.all(clients.map((client) => client.click("Prenotati")));
   await admin.click("Chiudi buzzer");
   assert.ok(admin.text().includes("Attendo gli ultimi tocchi"));
-  await pause(450);
-  assert.equal(admin.doc.querySelectorAll(".rank").length, 12);
-  assert.ok(attempts >= 3 && missingAck >= 12);
-  assert.ok(clients.every((c) => c.text().includes("Ricevuto")));
+  await waitFor(
+    () => clients.every((c) => c.text().includes("Ricevuto")),
+    "Tutti i giocatori devono ricevere conferma anche se gli ACK si perdono",
+  );
+  assert.equal(admin.doc.querySelectorAll(".rank").length, playerCount);
+  assert.ok(attempts >= 3 && missingAck >= playerCount);
   for (const channel of hostPeer.links)
     channel.send({ type: "game", game: oldSnapshot });
   await pause();
@@ -185,10 +197,12 @@ try {
   assert.equal(peers.get("scatto-v1-" + code), hostPeer);
   await clients[0].click("Esci");
   await clients[0].click("Esci");
-  await clients[0].click("Riprendi " + code + " · Nome0");
-  await pause(500);
-  assert.match(clients[0].text(), /1 pt/);
-  assert.equal(admin.doc.querySelectorAll(".points").length, 12);
+  await resume(clients[0], code, "Nome0");
+  await waitFor(
+    () => clients[0].text().includes("1 pt"),
+    "Punteggio al rientro",
+  );
+  assert.equal(admin.doc.querySelectorAll(".points").length, playerCount);
   await admin.click("Apri buzzer");
   network.deliver = (_, m) => (m.type === "buzz" ? [] : [1]);
   await clients[1].click("Prenotati");
@@ -200,8 +214,11 @@ try {
   clients[1].win.close();
   network.deliver = () => [1];
   clients[1] = await browser("", persisted);
-  await clients[1].click("Riprendi " + code + " · Nome1");
-  await pause(150);
+  await resume(clients[1], code, "Nome1");
+  await waitFor(
+    () => session(admin).game.queue.length === 1,
+    "Tocco recuperato",
+  );
   const recovered = JSON.parse(
     admin.win.localStorage.getItem("scatto-quiz-v1-/quiz/last"),
   );
@@ -211,10 +228,13 @@ try {
   hostPeer.destroy();
   admin.win.close();
   admin = await browser("", adminStorage);
-  await admin.click("Riprendi " + code + " · Admin");
-  await pause(2100);
+  await resume(admin, code, "Admin");
+  await waitFor(
+    () => clients.every((c) => c.text().includes("Connesso")),
+    "Riconnessione di tutti i giocatori dopo il riavvio del presentatore",
+  );
   assert.match(admin.text(), /Apri buzzer/);
-  assert.equal(admin.doc.querySelectorAll(".points").length, 12);
+  assert.equal(admin.doc.querySelectorAll(".points").length, playerCount);
   assert.match(clients[0].text(), /1 pt/);
   assert.match(clients[1].text(), /Connesso/);
   assert.deepEqual(session(admin).game.quiz, quiz);
@@ -237,7 +257,7 @@ try {
   await pause(520);
   network.deliver = () => [1];
   clients[2] = await browser("", savedGuest);
-  await clients[2].click("Riprendi " + code + " · Nome2");
+  await resume(clients[2], code, "Nome2");
   await waitFor(
     () => clients[2].text().includes("Ricevuto"),
     "Ripresa durante il sync",
@@ -275,7 +295,7 @@ try {
   );
   assert.equal(session(admin).game.queue.length, 1);
   console.log(
-    "OK · app compilata, demo, 12 giocatori simulati, buzzer, punti e rientro",
+    `OK · app compilata, demo, ${playerCount} giocatori simulati, buzzer, punti e rientro`,
   );
 } finally {
   closeBrowsers();
