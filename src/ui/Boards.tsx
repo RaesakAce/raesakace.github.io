@@ -1,14 +1,23 @@
+import { QueueActions } from "./round/Scoring";
 import type { Live } from "../session/live";
 import { Clock3, Minus, Plus, Radio, Trophy, Users } from "lucide-react";
-import { maxPlayers, clock, possibleTies, score, type Game } from "../game";
+import { maxPlayers, clock, possibleTies, score } from "../game";
 import { playerStatus } from "./Network";
 
-export function Queue({ game, waiting }: { game: Game; waiting: string[] }) {
+export function Queue({ live, waiting }: { live: Live; waiting: string[] }) {
+  const { game } = live;
+  const prior =
+    !live.guest && live.director.progress?.previousRound === game.round;
+  const next =
+    !prior && game.queue.find((b) => !game.passed?.includes(b.player));
   return (
     <section className="card list">
       <h2>
         <Clock3 /> Prenotazioni <small>{game.queue.length}</small>
       </h2>
+      {prior && game.queue.length > 0 && (
+        <p className="note">Coda del turno precedente</p>
+      )}
       {waiting.length > 0 && (
         <p role="status" className="note">
           Tocchi in sincronizzazione · {waiting.join(", ")}
@@ -23,41 +32,63 @@ export function Queue({ game, waiting }: { game: Game; waiting: string[] }) {
         </div>
       )}
       {game.queue.map((b, i) => {
+        const player = game.players.find((p) => p.id === b.player)!;
         const ties = possibleTies(game.queue, i);
         return (
-          <div className="row" key={b.id}>
-            <span className={"rank " + (!i ? "yellow" : "")}>{i + 1}</span>
-            <div className="grow">
-              <strong>
-                {game.players.find((p) => p.id === b.player)?.name}
-              </strong>
-              <div className="times">
-                {clock(b.time)} · ±{b.error} ms
-                <br />
-                Locale {clock(b.local)}
+          <div
+            key={b.id}
+            className={
+              "reservation" +
+              (next === b
+                ? " up-next"
+                : game.passed?.includes(b.player)
+                  ? " passed"
+                  : "")
+            }
+          >
+            <div className="row">
+              <span className={"rank " + (next === b ? "yellow" : "")}>
+                {i + 1}
+              </span>
+              <div className="grow">
+                <strong>
+                  {player.name}{" "}
+                  {!live.guest && (
+                    <span className="queue-score">{player.score} pt</span>
+                  )}
+                  {game.passed?.includes(b.player) && (
+                    <small className="passed-label">Già risposto</small>
+                  )}
+                </strong>
+                <div className="times">
+                  {clock(b.time)} · ±{b.error} ms
+                  <br />
+                  Locale {clock(b.local)}
+                </div>
+                {!game.open && b.time > game.closed && (
+                  <small className="tie">
+                    Al limite della chiusura · da verificare{" "}
+                  </small>
+                )}
+                {ties.length > 0 && (
+                  <small className="tie">
+                    Possibile pari con{" "}
+                    {ties
+                      .map(
+                        (other) =>
+                          game.players.find((p) => p.id === other.player)?.name,
+                      )
+                      .join(", ")}
+                  </small>
+                )}
               </div>
-              {!game.open && b.time > game.closed && (
-                <small className="tie">
-                  Al limite della chiusura · da verificare{" "}
-                </small>
-              )}
-              {ties.length > 0 && (
-                <small className="tie">
-                  Possibile pari con{" "}
-                  {ties
-                    .map(
-                      (other) =>
-                        game.players.find((p) => p.id === other.player)?.name,
-                    )
-                    .join(", ")}
-                </small>
-              )}
+              <b className="gap">
+                {i
+                  ? "+" + Math.round(b.time - game.queue[0].time) + " ms"
+                  : "Primo"}
+              </b>
             </div>
-            <b className="gap">
-              {i
-                ? "+" + Math.round(b.time - game.queue[0].time) + " ms"
-                : "Primo"}
-            </b>
+            {!live.guest && <QueueActions live={live} player={player} />}
           </div>
         );
       })}

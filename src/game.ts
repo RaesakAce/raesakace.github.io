@@ -26,7 +26,13 @@ export type Buzz = {
   error: number;
 };
 export type Touch = Omit<Buzz, "time" | "error">;
-export type Entry = { id?: string; at: number; text: string };
+export type Entry = {
+  id?: string;
+  at: number;
+  text: string;
+  points?: { player: string; delta: number };
+  reverses?: string;
+};
 export type Game = {
   code: string;
   players: Player[];
@@ -42,6 +48,9 @@ export type Game = {
   quiz?: { type: (typeof quizTypes)[number]; rolls: number };
   slide?: Slide;
   queue: Buzz[];
+  passed?: string[];
+  excluded?: string[];
+  countdown?: number;
   history: Entry[];
 };
 // Only Game is replicated. Session also holds private data needed to resume.
@@ -55,6 +64,8 @@ export type Session = {
   pending?: Touch | Buzz;
   receipts?: Record<string, Touch & { arrived: number }>;
   deck?: Progress;
+  timer?: import("./session/timer").TimerSettings;
+  countdownEnabled?: boolean;
   savedAt?: number;
 };
 export const now = () => performance.timeOrigin + performance.now();
@@ -134,21 +145,46 @@ export function admit(s: Session, id: string, token: string, name: string) {
   record(g, name + " entra in partita");
   return "";
 }
-export function toggle(g: Game, at = now()) {
+export function toggle(g: Game, at = now(), excludePassed = false) {
+  if (g.countdown) return;
   if (!g.open && g.closed && at < g.closed + graceMs) return;
   if (g.open) {
     g.open = false;
     g.closed = at;
     record(g, "Buzzer chiuso · turno " + g.round);
   } else {
+    const skipped = excludePassed ? passedPlayers(g) : [];
+    if (excludePassed && skipped.length >= g.players.length) return;
+    g.excluded = skipped.map((p) => p.id);
+    g.passed = [];
     g.open = true;
     g.queue = [];
     g.round++;
     g.roundId = uid();
     g.opened = at;
     g.closed = 0;
-    record(g, "Buzzer aperto · turno " + g.round);
+    record(
+      g,
+      "Buzzer aperto · turno " +
+        g.round +
+        (skipped.length
+          ? " · Esclusi " + skipped.map((p) => p.name).join(", ")
+          : ""),
+    );
   }
+}
+export function passedPlayers(g: Game) {
+  return g.players.filter(
+    (p) => g.passed?.includes(p.id) || g.excluded?.includes(p.id),
+  );
+}
+export function pass(g: Game, id: string) {
+  const player = g.players.find((p) => p.id === id);
+  if (!player || !g.queue.some((b) => b.player === id)) return;
+  const passed = g.passed ?? [];
+  const restore = passed.includes(id);
+  g.passed = restore ? passed.filter((p) => p !== id) : [...passed, id];
+  record(g, player.name + (restore ? " torna in coda" : " ha già risposto"));
 }
 export function roll(g: Game) {
   if (g.open) return;
@@ -156,10 +192,13 @@ export function roll(g: Game) {
   g.rolls++;
   record(g, "Dado " + g.rolls + " · " + g.mode);
 }
-export function rollQuiz(g: Game) {
-  if (g.open) return;
+export function rollQuiz(
+  g: Game,
+  choices: readonly (typeof quizTypes)[number][] = quizTypes,
+) {
+  if (g.open || !choices.length) return;
   g.quiz = {
-    type: quizTypes[random(quizTypes.length)],
+    type: choices[random(choices.length)],
     rolls: (g.quiz?.rolls ?? 0) + 1,
   };
   record(g, "Tipo di quiz · tiro " + g.quiz.rolls + " · " + g.quiz.type);
@@ -172,6 +211,28 @@ export function score(g: Game, id: string, delta: number) {
     g,
     p.name + " " + (delta > 0 ? "+" : "") + delta + " → " + p.score + " pt",
   );
+  g.history[0].points = { player: id, delta };
+}
+// History deltas are append-only. A correction offsets the original amount
+// even if more points have since been assigned to that player.
+export function undoScore(g: Game, id: string) {
+  const change = g.history.find((e) => e.id === id)?.points;
+  if (!change || g.history.some((e) => e.reverses === id)) return;
+  const player = g.players.find((p) => p.id === change.player);
+  if (!player) return;
+  player.score -= change.delta;
+  record(
+    g,
+    "Annullati " +
+      (change.delta > 0 ? "+" : "") +
+      change.delta +
+      " · " +
+      player.name +
+      " → " +
+      player.score +
+      " pt",
+  );
+  g.history[0].reverses = id;
 }
 export function receive(g: Game, b: Buzz, arrived = now()) {
   if (!b || b.round !== g.round || b.roundId !== g.roundId || !g.round)
@@ -185,6 +246,7 @@ export function receive(g: Game, b: Buzz, arrived = now()) {
     b.error < 0
   )
     return "Dati non validi";
+  if (g.excluded?.includes(b.player)) return "Hai già risposto";
   const previous = g.queue.find((x) => x.player === b.player);
   if (previous) return previous.id === b.id ? "" : "Già prenotato";
   if (g.queue.some((x) => x.id === b.id)) return "Evento duplicato";

@@ -1,3 +1,4 @@
+import { Launch } from "./launch";
 import { watchPage } from "./pageEvents";
 import { Inbox } from "../quiz/media";
 import { Director } from "../quiz/director";
@@ -19,6 +20,7 @@ import { PlayerBuzzer } from "./playerBuzzer";
 // Owns one running session. PeerJS signaling may reconnect independently
 // of the data channels and of the player's clock measurements.
 export class Live {
+  readonly launch = new Launch(this);
   readonly room: HostRoom;
   readonly director: Director;
   readonly images = new Inbox();
@@ -77,7 +79,10 @@ export class Live {
   }
 
   start() {
-    if (!this.guest) void this.director.restore();
+    if (!this.guest) {
+      delete this.game.countdown;
+      void this.director.restore();
+    }
     if (this.demo) {
       this.state = "Prova locale";
       this.online = true;
@@ -116,6 +121,8 @@ export class Live {
   }
 
   stop() {
+    this.launch.stop();
+    this.room.timer.stop();
     this.buzzer.stop();
     this.director.stop();
     this.images.clear();

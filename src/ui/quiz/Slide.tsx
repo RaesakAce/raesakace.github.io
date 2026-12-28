@@ -38,7 +38,7 @@ function ImageSlide({
     if (shown?.key === slide.key) return;
     // A preloaded hint must not switch to the full picture until host time.
     const delay = slide.showAt - now() - offset;
-    if (delay <= 0) {
+    if (delay <= 0 || (live.game.open && slide.showAt <= live.game.opened)) {
       setShown(slide);
       return;
     }
@@ -47,10 +47,25 @@ function ImageSlide({
       Math.min(2000, delay),
     );
     return () => clearTimeout(timer);
-  }, [slide.key, slide.showAt, offset, shown?.key]);
-  const src = shown && live.images.get(shown.key);
+  }, [
+    slide.key,
+    slide.showAt,
+    offset,
+    shown?.key,
+    live.game.open,
+    live.game.opened,
+  ]);
+  // A combined start is already due. Paint the preloaded clue in the same
+  // render as the active pad, including when switching from crop to full.
+  const current =
+    live.game.open && slide.showAt <= live.game.opened ? slide : shown;
+  const src = current && live.images.get(current.key);
   return (
-    <PhonePicture src={src} hint={shown?.phase === "crop"} waiting={!!shown} />
+    <PhonePicture
+      src={src}
+      hint={current?.phase === "crop"}
+      waiting={!!current}
+    />
   );
 }
 

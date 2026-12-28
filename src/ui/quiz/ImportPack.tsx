@@ -78,7 +78,7 @@ export function ImportPack({ live, back }: { live: Live; back: () => void }) {
               if (
                 director.progress &&
                 !confirm(
-                  "Sostituire il pacchetto e azzerare le domande usate? I punti restano.",
+                  "Sostituire il pacchetto e cancellare domande usate e segnalazioni? I punti restano.",
                 )
               )
                 return;

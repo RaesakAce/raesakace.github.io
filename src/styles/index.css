@@ -12,3 +12,6 @@
 @import "./editor/forms.css";
 @import "./editor/mobile.css";
 @import "./editor/transfer.css";
+
+@import "./room/round.css";
+@import "./quiz/deck.css";

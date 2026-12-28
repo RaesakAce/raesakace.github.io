@@ -43,14 +43,14 @@ export async function makeZip(title: string, review: Review) {
   if (zip.length > 100 * MB) throw Error("Lo ZIP supera 100 MiB.");
   return new Blob([new Uint8Array(zip)], { type: "application/zip" });
 }
-export function download(title: string, blob: Blob) {
+export function download(title: string, blob: Blob, extension = ".zip") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download =
     title
       .trim()
       .replace(/[/\\:*?"<>|]/g, "-")
-      .slice(0, 120) + ".zip";
+      .slice(0, 120) + extension;
   document.body.append(a);
   a.click();
   a.remove();

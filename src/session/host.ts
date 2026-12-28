@@ -1,3 +1,4 @@
+import { RoundTimer } from "./timer";
 import { Outbox } from "../quiz/media";
 import {
   now,
@@ -22,6 +23,7 @@ export class HostRoom {
   readonly links = new Map<string, Link>();
   readonly stats = new Map<string, Stats>();
   private published: number;
+  readonly timer: RoundTimer;
   readonly media: Outbox;
 
   constructor(
@@ -29,6 +31,7 @@ export class HostRoom {
     private readonly persist: () => void,
     private readonly draw: () => void,
   ) {
+    this.timer = new RoundTimer(session, () => this.publish(), draw, persist);
     this.published = session.game.rev;
     this.media = new Outbox(this.links, draw);
   }
@@ -58,6 +61,7 @@ export class HostRoom {
   // A delta requires exactly one new revision. Send a snapshot to newcomers
   // and whenever the previous revision is missing.
   publish(buzz?: Buzz, newcomer?: Link) {
+    this.timer.observe();
     const changed = this.published !== this.game.rev;
     const update =
       this.game.rev === this.published + 1
@@ -89,6 +93,7 @@ export class HostRoom {
       !this.game.round
     )
       return "Turno superato";
+    if (this.game.excluded?.includes(id)) return "Hai già risposto";
     if (!touch.id || !Number.isFinite(touch.local)) return "Dati non validi";
     const previous =
       this.session.receipts?.[id] ??

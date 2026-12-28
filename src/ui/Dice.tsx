@@ -42,7 +42,7 @@ export function Dice({ live }: { live: Live }) {
             <button
               className="btn ink"
               aria-label={"Lancia " + label.toLowerCase()}
-              disabled={game.open}
+              disabled={game.open || !!game.countdown}
               onClick={() => {
                 roll(game);
                 live.room.publish();

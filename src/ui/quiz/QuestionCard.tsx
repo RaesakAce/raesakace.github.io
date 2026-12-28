@@ -1,4 +1,7 @@
 import { BookOpen, Check, ExternalLink, Eye } from "lucide-react";
+import { LaunchButton } from "../round/Launch";
+import { QuickDraw } from "./QuickDraw";
+import { FlagQuestion } from "./Flags";
 import type { Live } from "../../session/live";
 import { typeName } from "../../quiz/kinds";
 import { PictureControls } from "./PictureControls";
@@ -33,6 +36,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
               ? "Domande · " + director.remaining.length + " rimaste"
               : "Domande"}
         </button>
+        {director.pack && <QuickDraw live={live} />}
       </>
     );
   const active = director.active!;
@@ -42,6 +46,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
     <section className="card question">
       <div className="dice-label">
         {q.categoria} · {typeName(q.tipo)}
+        {live.game.mode && " · " + live.game.mode}
       </div>
       {q.tipo === "multipla" && (
         <>
@@ -92,6 +97,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
             {text ? "Rivela risposta" : "Mostra ai giocatori"}
           </button>
         ))}
+      {q.tipo === "multipla" && !text && <LaunchButton live={live} />}
       {"immagine" in q && (
         <PictureControls
           live={live}
@@ -99,6 +105,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
         />
       )}
       {director.error && <p className="alert">{director.error}</p>}
+      <FlagQuestion director={director} key={q.id} />
       <div className="finish">
         <button
           disabled={director.disabled}

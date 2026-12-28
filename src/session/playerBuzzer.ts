@@ -49,6 +49,7 @@ export class PlayerBuzzer {
       this.session.role === "guest" &&
       !this.stopped &&
       this.game.open &&
+      !this.game.excluded?.includes(this.session.id) &&
       !this.pending &&
       !this.message &&
       !this.game.queue.some((b) => b.player === this.session.id)

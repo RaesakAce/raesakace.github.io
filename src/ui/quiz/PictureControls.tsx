@@ -1,3 +1,4 @@
+import { LaunchButton } from "../round/Launch";
 import { useState } from "react";
 import { Crop, Eye, Send } from "lucide-react";
 import type { Live } from "../../session/live";
@@ -73,19 +74,24 @@ export function PictureControls({ live, file }: { live: Live; file: Blob }) {
         </div>
       )}
       {frame ? (
-        <button
-          className="btn mint"
-          disabled={director.disabled}
-          onClick={() => {
-            if (
-              !waiting.length ||
-              confirm("Alcuni telefoni sono ancora in attesa. Mostrare adesso?")
-            )
-              director.showImage();
-          }}
-        >
-          <Eye /> {waiting.length ? "Mostra comunque" : "Mostra a tutti"}
-        </button>
+        <>
+          <button
+            className="btn mint"
+            disabled={director.disabled}
+            onClick={() => {
+              if (
+                !waiting.length ||
+                confirm(
+                  "Alcuni telefoni sono ancora in attesa. Mostrare adesso?",
+                )
+              )
+                director.showImage();
+            }}
+          >
+            <Eye /> {waiting.length ? "Mostra comunque" : "Mostra a tutti"}
+          </button>
+          <LaunchButton live={live} />
+        </>
       ) : (
         visible?.phase !== "full" && (
           <>

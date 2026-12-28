@@ -43,6 +43,10 @@ export type Slide =
 export type Progress = {
   key: string;
   used: string[];
+  last?: string;
+  flags?: { id: string; note: string }[];
+  // A new preview can coexist with the previous queue until the next opening.
+  previousRound?: number;
   active?: { id: string; options?: string[]; crop?: Crop; prepared?: Frame };
 };
 
@@ -56,10 +60,11 @@ export function available(pack: Pack, progress: Progress) {
 export function pick(
   questions: Question[],
   category: Category | "",
-  kind: Kind,
+  kind: Kind | "",
 ) {
   const pool = questions.filter(
-    (q) => q.tipo === kind && (!category || category === q.categoria),
+    (q) =>
+      (!kind || q.tipo === kind) && (!category || category === q.categoria),
   );
   return pool.length ? pool[random(pool.length)] : undefined;
 }

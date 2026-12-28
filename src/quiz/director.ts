@@ -1,5 +1,5 @@
-import { openDB } from "idb";
-import { now, uid, record, type Session } from "../game";
+import { library } from "./library";
+import { now, uid, record, toggle, type Session } from "../game";
 import type { HostRoom } from "../session/host";
 import {
   available,
@@ -13,21 +13,6 @@ import {
   type Kind,
 } from "./model";
 import { renderImage } from "./images";
-
-// Large blobs are written once, separately from the small session snapshots
-// that must survive a refresh immediately after a buzz.
-let connection: ReturnType<typeof openDB> | undefined;
-function library() {
-  return (connection ??= openDB(
-    "martigiochi-packs-" + location.pathname.replace(/index\.html$/, ""),
-    1,
-    {
-      upgrade(db) {
-        db.createObjectStore("packs");
-      },
-    },
-  ));
-}
 
 export class Director {
   pack?: Pack;
@@ -62,7 +47,7 @@ export class Director {
     return this.game.slide;
   }
   get disabled() {
-    return this.busy || this.game.open;
+    return this.busy || this.game.open || !!this.game.countdown;
   }
   stop() {
     this.stopped = true;
@@ -100,6 +85,13 @@ export class Director {
       if (!this.stopped) this.draw();
     }
   }
+  private clearAttempts() {
+    this.room.timer?.reset();
+    const changed = this.game.passed?.length || this.game.excluded?.length;
+    delete this.game.passed;
+    delete this.game.excluded;
+    return changed;
+  }
   async install(pack?: Pack) {
     if (this.disabled || this.stopped) return;
     const previous = this.progress?.key;
@@ -118,9 +110,10 @@ export class Director {
       }
       if (this.stopped) return;
       this.room.media.keep([]);
+      const flags = pack === this.pack ? this.progress?.flags : undefined;
       this.pack = pack;
-      this.session.deck = pack ? { key, used: [] } : undefined;
-      const shown = !!this.visible;
+      this.session.deck = pack ? { key, used: [], flags } : undefined;
+      const shown = this.clearAttempts() || !!this.visible;
       delete this.game.slide;
       this.update(shown ? "Domanda terminata" : undefined);
       if (previous && this.session.role !== "demo") {
@@ -133,13 +126,27 @@ export class Director {
       if (!this.stopped) this.draw();
     }
   }
-  select(category: Category | "", kind: Kind) {
+  flag(id: string, note?: string) {
+    const deck = this.progress;
+    if (!deck || !this.pack?.domande.some((q) => q.id === id)) return;
+    deck.flags = deck.flags?.filter((f) => f.id !== id) ?? [];
+    if (note !== undefined) deck.flags.push({ id, note: note.trim() });
+    this.update();
+  }
+  restoreUsed(id: string) {
+    const deck = this.progress;
+    if (!deck || this.disabled || deck.active) return;
+    deck.used = deck.used.filter((x) => x !== id);
+    this.update();
+  }
+  select(category: Category | "", kind: Kind | "") {
     if (!this.progress || this.disabled || this.active) return;
     const q = pick(this.remaining, category, kind);
     if (!q) return;
     this.error = "";
     this.progress.active = prepare(q);
-    this.update();
+    this.progress.previousRound = this.game.round;
+    this.update(this.clearAttempts() ? "Nuova domanda" : undefined);
   }
   private markUsed() {
     if (
@@ -154,15 +161,26 @@ export class Director {
     if (this.disabled || !progress?.active) return;
     if (putBack)
       progress.used = progress.used.filter((id) => id !== this.active!.id);
-    else this.markUsed();
+    else {
+      this.markUsed();
+      progress.last = this.active!.id;
+    }
     this.error = "";
     progress.active = undefined;
+    progress.previousRound = this.game.round;
     this.room.media.keep([]);
-    const shown = !!this.visible;
+    const shown = this.clearAttempts() || !!this.visible;
     delete this.game.slide;
     this.update(shown ? "Domanda terminata" : undefined);
   }
-  showText(reveal = false) {
+  private present(message: string, open: boolean) {
+    // One revision carries both the slide and the new round. Phones never
+    // receive a separate open command before the corresponding clue.
+    if (!open) return this.update(message);
+    toggle(this.game);
+    this.room.publish();
+  }
+  showText(reveal = false, open = false) {
     const q = this.current,
       options = this.active?.options;
     if (this.disabled || q?.tipo !== "multipla" || !options) return;
@@ -174,7 +192,10 @@ export class Director {
       ...(reveal ? { correct: options.indexOf(q.corretta) } : {}),
     };
     this.markUsed();
-    this.update(reveal ? "Risposta rivelata" : "Domanda a scelta multipla");
+    this.present(
+      reveal ? "Risposta rivelata" : "Domanda a scelta multipla",
+      open,
+    );
   }
   setCrop(crop: Crop) {
     if (!this.active || this.disabled || this.visible) return;
@@ -215,21 +236,22 @@ export class Director {
       if (!this.stopped) this.draw();
     }
   }
-  showImage() {
+  showImage(open = false) {
     const frame = this.active?.prepared;
     if (this.disabled || !frame || !this.room.media.has(frame.key)) return;
     // Schedule against host time, using a bounded lead for slower peers.
     const rtts = Array.from(this.room.stats.values(), (v) => v.rtt ?? 0);
     const lead =
-      this.session.role === "demo"
+      open || this.session.role === "demo"
         ? 0
         : Math.min(1800, Math.max(500, ...rtts.map((r) => r + 150)));
     this.game.slide = { kind: "image", ...frame, showAt: now() + lead };
     delete this.active!.prepared;
     this.room.media.keep([frame.key]);
     this.markUsed();
-    this.update(
+    this.present(
       frame.phase === "crop" ? "Dettaglio mostrato" : "Immagine mostrata",
+      open,
     );
   }
 }

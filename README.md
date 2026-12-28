@@ -15,7 +15,14 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 3. Controlla le connessioni con l’icona del segnale e fai un giro di prova. Tieni il telefono dell’admin in primo piano e, se possibile, in carica.
 4. A buzzer chiuso, premi **Lancia** sul dado che vuoi usare. **Modalità** mantiene le sei facce Normale, Normale, Normale, 1 v 1, Jolly e Tutti contro tutti. **Tipo di quiz** estrae Risposta Multipla, Canzoni, Dove siamo? o Chi è? con il 25% di probabilità ciascuno. I due dadi sono indipendenti. Puoi mantenere un risultato per più turni o rilanciarlo. Ogni tiro è visibile a tutti e finisce nella cronologia.
 5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura inizia un nuovo turno e cancella anche i tocchi ancora in attesa.
-6. In **Punti** usa + e − per modificare il punteggio di un punto per tocco, anche sotto zero. La cronologia mostra gli ultimi 150 eventi.
+6. In **Coda** assegna **−1**, **+1** o **+2** a chi si è prenotato. In **Punti** puoi correggere il punteggio di qualsiasi giocatore, anche sotto zero. Usa **Annulla** entro cinque secondi o apri **Cronologia** e annulla una singola assegnazione tra gli ultimi 150 eventi. La correzione conserva le assegnazioni successive.
+
+### Condurre la manche
+
+- **Passa** segna chi ha già risposto ed evidenzia il prossimo in coda. **Ripristina** corregge la scelta. Sono comandi indipendenti dai punti.
+- Dopo **Chiudi buzzer** puoi continuare con la coda esistente, scegliere **Riapri a tutti** oppure **Riapri senza…**. Quest’ultima opzione esclude i nomi indicati, compresi quelli saltati nelle precedenti riaperture con esclusioni. Se hai saltato tutti, puoi riaprire a tutti. Le esclusioni terminano con la domanda o con una nuova apertura a tutti.
+- Sul tablet tocca le cifre del timer per scegliere 5, 10, 15 o 30 secondi e l’avvio manuale, all’apertura o alla prima prenotazione confermata a buzzer aperto. Puoi mettere in pausa, ripartire, aggiungere cinque secondi o ripristinare la durata. Segnale acustico e chiusura automatica sono facoltativi e inizialmente disattivati. Ogni apertura ripristina la durata configurata. Riprendendo la stanza ritrovi le opzioni e il timer fermo.
+
 
 ## Editor domande
 
@@ -51,6 +58,13 @@ Puoi ripetere l’operazione per combinare più pacchetti. Le copie sono indipen
 5. **Chi è?** permette di spostare e ridimensionare il ritaglio con il dito. **Prepara dettaglio** invia solo il ritaglio. Mostralo per la manche da 2 punti. Se serve un secondo indizio, chiudi il buzzer, premi **Prepara intera**, mostrala e riapri per 1 punto.
 
 Apri e chiudi il buzzer quando vuoi. La domanda rimane sullo schermo per più turni. Assegna sempre i punti a mano. Una domanda mostrata o saltata esce dal mazzo. **Termina domanda** pulisce i telefoni. **Rimetti nel mazzo** la rende di nuovo disponibile. Da **Gestisci pacchetto** puoi ricominciare il mazzo, cambiarlo o rimuoverlo mantenendo i punti.
+
+### Estrarre e mostrare le domande
+
+- **Estrazione rapida** è disponibile sotto il pulsante Domande. **Prossima domanda** mantiene categoria e tipo dell’ultima domanda consumata. **Stessa categoria** e **Stesso tipo** mantengono solo quel filtro. **Casuale** pesca fra tutte le domande rimaste. **Rilancia tutto** tira il dado della modalità e quello del tipo tra i tipi disponibili, poi pesca una domanda. L’anteprima resta privata.
+- In **Domande → Mazzo** tocca un numero nella griglia per estrarre direttamente da quella combinazione. In **Usate** puoi cercare una singola domanda e rimetterla nel mazzo.
+- Per le multiple e le immagini, **Mostra e apri buzzer** invia l’indizio e l’apertura insieme per tutti. Il comando aspetta la fine della tolleranza sui tocchi, le sincronizzazioni in sospeso e, per le immagini, la preparazione e tutte le conferme. Puoi attivare un conto alla rovescia di tre secondi e annullarlo prima del via. Se durante il conto alla rovescia manca una conferma per l’immagine, l’avvio viene sospeso. I comandi separati rimangono disponibili.
+- Con **Segnala domanda** puoi salvare una nota privata facoltativa. Quando hai terminato la domanda, apri **Domande → Segnalate** per consultare le segnalazioni, scaricare l’elenco in testo o esportare uno ZIP da aprire nell’editor. Lo ZIP contiene solo le domande segnalate, le loro immagini e le note. Il pacchetto originale resta invariato. Le segnalazioni si conservano se ricominci il mazzo. Esportale prima di sostituire o rimuovere il pacchetto.
 
 ### Preparare una serata
 
@@ -125,10 +139,12 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Area | File | Responsabilità |
 | --- | --- | --- |
 | Avvio e interfaccia | `src/main.tsx`, `src/ui/` | Navigazione, stanza, dadi, buzzer, classifica e stato rete |
+| Conduzione della manche | `src/ui/round/`, `src/session/timer.ts`, `src/session/launch.ts` | Comandi della coda, annullamento punti, timer e conto alla rovescia con apertura del buzzer |
 | Regole | `src/game.ts` | Stato della partita, turni, punteggi, coda e cronologia |
 | Sessione | `src/session/` | `live.ts` coordina le connessioni, `host.ts` gestisce la stanza e `playerBuzzer.ts` conserva e invia i tocchi. Qui si trovano anche la replica, i salvataggi e gli eventi della pagina |
 | Rete | `src/network/` | PeerJS, messaggi, sincronizzazione degli orologi, accesso TURN e percorso ICE |
 | Domande | `src/quiz/` | Tipi, validazione condivisa, lettura ZIP, estrazione, ritaglio e trasferimento immagini |
+| Gestione del mazzo | `src/quiz/director.ts`, `library.ts`, `draw.ts`, `flags.ts` | Anteprima, recupero del pacchetto, estrazione rapida e segnalazioni private |
 | Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |
 | Archivio dell’editor | `src/editor/`, `src/editor/data/` | Elenco progetti, bozze, verifica, salvataggio automatico ed esportazione ZIP |
 | Modifica | `src/editor/workspace/`, `src/editor/images/` | Selezione, filtri, moduli, annullamento e acquisizione di foto singole o in blocco |

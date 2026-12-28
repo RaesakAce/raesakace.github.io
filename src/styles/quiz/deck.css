@@ -1,0 +1,149 @@
+.deck-tabs button,
+.deck-back,
+.deck-row button,
+.flag-question,
+.flag-form button {
+  font-size: 14px;
+}
+.deck-tabs button {
+  flex: auto;
+  background: #ede9ff;
+}
+.deck-back,
+.flag-question {
+  min-height: 38px;
+  padding: 4px 0;
+}
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.45fr) repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+  margin-top: 14px;
+}
+.deck-grid > div {
+  display: contents;
+}
+.deck-grid b {
+  font-size: 14px;
+  line-height: 1.15;
+}
+.deck-grid > b {
+  text-align: center;
+}
+.deck-grid svg {
+  margin: 0 auto 4px;
+}
+.deck-grid button {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--mint);
+  min-height: 46px;
+}
+.deck-grid button:disabled {
+  background: #ede9ff;
+  border-color: transparent;
+}
+.deck-search,
+.flag-form textarea {
+  width: 100%;
+  background: white;
+  border: 2px solid var(--ink);
+  font: inherit;
+  color: inherit;
+  padding: 9px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.deck-row {
+  padding: 12px 0;
+  border-top: 1px solid #dedbe2;
+}
+.deck-row strong {
+  display: block;
+}
+.deck-row button {
+  padding: 7px 10px;
+  margin-top: 7px;
+}
+.deck-row p {
+  white-space: pre-wrap;
+}
+.quick-draw h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.quick-draw small {
+  display: block;
+  margin-top: 6px;
+}
+.quick-draw div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.quick-draw button {
+  font-size: 14px;
+  line-height: 1.1;
+  min-height: 44px;
+}
+.quick-draw button b {
+  background: #ede9ff;
+  border-radius: 6px;
+  padding: 4px;
+}
+.quick-draw button:only-child {
+  grid-column: span 2;
+}
+.quick-draw .reroll {
+  margin-top: 8px;
+  width: 100%;
+  background: var(--yellow);
+}
+.flag-question {
+  margin-top: 8px;
+}
+.flag-question[aria-pressed="true"] {
+  color: #a03916;
+}
+.flag-form {
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.flag-form textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.flag-form div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flag-form button:last-child {
+  flex: 2;
+  background: var(--yellow);
+}
+@media (max-width: 420px) {
+  .deck-grid {
+    gap: 3px;
+    grid-template-columns: minmax(0, 2.65fr) repeat(4, minmax(0, 1fr));
+  }
+  .deck-grid button {
+    padding: 0;
+    font-size: 14px;
+  }
+  .deck-grid b,
+  .deck-tabs button {
+    font-size: 12px;
+  }
+  .deck-tabs button {
+    padding: 4px;
+  }
+  .deck-tabs {
+    gap: 4px;
+  }
+}

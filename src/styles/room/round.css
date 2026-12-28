@@ -1,0 +1,209 @@
+.reservation {
+  border-top: 1px solid #dedbe2;
+  padding: 10px 0;
+}
+.reservation .row {
+  border: 0;
+  padding: 0;
+}
+.reservation.up-next {
+  background: #fff3bd;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 10px;
+  margin: 0 -6px 6px;
+}
+.reservation.up-next + .reservation {
+  border-top: none;
+}
+.queue-score,
+.passed-label {
+  display: inline-block;
+  font-size: 13px;
+  margin-left: 6px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.passed .rank {
+  color: #625e72;
+  background: #ece9f0;
+}
+.list .passed-label:not(.tie) {
+  font-size: 12px;
+  padding: 3px 6px;
+  margin-left: 5px;
+}
+.queue-actions,
+.timer-line,
+.deck-tabs {
+  display: flex;
+  gap: 6px;
+}
+.queue-actions {
+  margin-top: 8px;
+}
+.queue-actions button,
+.timer-line button,
+.reopen,
+.deck-tabs button,
+.quick-draw button,
+.flag-form button,
+.deck-row button {
+  flex: 1;
+  border: 1.75px solid var(--ink);
+  background: white;
+  min-height: 40px;
+  border-radius: 10px;
+  font-size: 15px;
+  padding: 5px;
+}
+.queue-actions button:first-child {
+  background: #ffd6cf;
+}
+.queue-actions button:nth-child(2),
+.queue-actions button:nth-child(3) {
+  background: var(--mint);
+}
+.queue-actions button[aria-pressed] {
+  flex: 1.65;
+  font-size: 14px;
+}
+.queue-actions button[aria-pressed="true"] {
+  flex: 2;
+}
+.reopen {
+  width: 100%;
+  margin-top: 10px;
+  background: var(--lav);
+  overflow-wrap: anywhere;
+}
+.score-notice {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(15px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 94vw;
+  background: var(--ink);
+  color: white;
+  border-radius: 15px;
+  padding: 8px 10px 8px 16px;
+  font-size: 15px;
+  box-shadow: 0 3px 12px #221e3544;
+  overflow-wrap: anywhere;
+}
+.score-notice button,
+.event button {
+  flex: none;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--yellow);
+  min-height: 38px;
+}
+.event button {
+  display: flex;
+  margin-top: 5px;
+  background: #ede9ff;
+}
+.host-timer {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #b3abc2;
+  color: var(--ink);
+}
+.host-timer small {
+  display: block;
+  margin-top: 6px;
+  color: #625e72;
+}
+.timer-line button {
+  font-size: 14px;
+  border: 0;
+  background: #efeaff;
+  white-space: nowrap;
+}
+.timer-line strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.timer-line button[aria-expanded] {
+  flex: 2.55;
+  gap: 5px;
+}
+.timer-line button[aria-pressed="true"] {
+  background: var(--lav);
+  border: 2px solid var(--ink);
+}
+.expired button[aria-expanded] {
+  background: var(--coral);
+}
+.timer-setup {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.timer-setup label,
+.launch label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 32px;
+}
+.timer-setup select {
+  color: inherit;
+  min-width: 0;
+  font: inherit;
+  background: white;
+  border: 1px solid var(--ink);
+  padding: 7px;
+  border-radius: 8px;
+  flex: 1;
+}
+.timer-setup input,
+.launch input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+.launch label {
+  margin-top: 6px;
+}
+.countdown {
+  z-index: 30;
+  text-align: center;
+}
+.countdown .card {
+  background: var(--yellow);
+  width: min(100%, 360px);
+  font-size: 24px;
+}
+.countdown strong {
+  display: block;
+  font:
+    1000 100px/1.35 "Arial Black",
+    Arial,
+    sans-serif;
+}
+@media (max-width: 365px) {
+  .timer-line button[aria-expanded] {
+    flex: 3;
+  }
+  .timer-line,
+  .queue-actions {
+    gap: 4px;
+  }
+  .timer-line button,
+  .queue-actions button {
+    padding: 4px;
+  }
+}

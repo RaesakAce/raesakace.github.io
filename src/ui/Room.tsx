@@ -1,7 +1,8 @@
 import type { Live } from "../session/live";
-import { useState } from "react";
+import { Countdown } from "./round/Launch";
+import { useState, useEffect } from "react";
 import { History, LogOut, QrCode, Signal, X } from "lucide-react";
-import { clock } from "../game";
+import { EventList, ScoreNotice } from "./round/Scoring";
 import { Queue, Scores } from "./Boards";
 import { QuestionMenu } from "./quiz/QuestionMenu";
 import { QuestionCard } from "./quiz/QuestionCard";
@@ -19,6 +20,9 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
       "" | "exit" | "history" | "network" | "invite" | "questions"
     >(""),
     [tab, setTab] = useState("queue");
+  useEffect(() => {
+    if (game.open) setTab("queue");
+  }, [game.open, game.round]);
   const waiting = game.players
     .filter((p) => live.session.receipts?.[p.id])
     .map((p) => p.name);
@@ -111,11 +115,7 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
           {guest ? (
             <PlayerPad live={live} />
           ) : (
-            <HostSwitch
-              live={live}
-              waiting={waiting.length > 0}
-              onToggle={() => setTab("queue")}
-            />
+            <HostSwitch live={live} waiting={waiting.length > 0} />
           )}
           {!guest && (
             <QuestionCard live={live} menu={() => show("questions")} />
@@ -147,13 +147,15 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
             </button>
           </nav>
           <div className={tab === "queue" ? "" : "hide"}>
-            <Queue game={game} waiting={waiting} />
+            <Queue live={live} waiting={waiting} />
           </div>
           <div className={tab === "scores" ? "" : "hide"}>
             <Scores live={live} />
           </div>
         </div>
       </div>
+      {!guest && !modal && <ScoreNotice live={live} />}
+      {game.countdown && (!guest || live.online) && <Countdown live={live} />}
       {modal && (
         <div className="shade" onClick={() => show("")}>
           <section
@@ -177,18 +179,7 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
             {modal === "invite" && (
               <Invite code={game.code} invite={live.relay.invite} />
             )}
-            {modal === "history" && (
-              <>
-                <h2>Cronologia</h2>
-                {!game.history.length && <p>Nessun evento.</p>}
-                {game.history.map((e, i) => (
-                  <div className="event" key={i}>
-                    <small>{clock(e.at)}</small>
-                    {e.text}
-                  </div>
-                ))}
-              </>
-            )}
+            {modal === "history" && <EventList live={live} />}
             {modal === "exit" && (
               <>
                 <h2>Esci dalla stanza?</h2>
