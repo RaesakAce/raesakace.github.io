@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "martiGiochi! · quiz.json v1",
+  "title": "martiGiochi™ · quiz.json v1",
   "description": "Schema per generare file puliti. Esclude i campi superflui che l’importatore ignorerebbe. Verifica inoltre unicità degli ID, lunghezze UTF-16, confronto delle risposte normalizzate, URL, somme del ritaglio, struttura e dimensioni dello ZIP, esistenza e leggibilità delle immagini. Le istruzioni allegate descrivono i controlli completi.",
   "type": "object",
   "additionalProperties": false,

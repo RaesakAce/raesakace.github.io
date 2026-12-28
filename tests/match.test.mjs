@@ -10,7 +10,7 @@ import {
 } from "./browser.mjs";
 try {
   let admin = await browser();
-  assert.equal(admin.doc.querySelector(".logo").textContent, "martiGiochi!");
+  assert.equal(admin.doc.querySelector(".logo").textContent, "martiGiochi™");
   assert.doesNotMatch(admin.text(), /quiz tra amici/i);
   await admin.click("Prova in solitaria");
   await admin.click("Lancia modalità");

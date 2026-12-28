@@ -56,7 +56,7 @@ class FakePeer extends EventEmitter {
   }
 }
 const html = readFileSync("martiGiochi.html", "utf8");
-assert.match(html, /<title>martiGiochi!<\/title>/);
+assert.match(html, /<title>martiGiochi™<\/title>/);
 assert.doesNotMatch(html, /cdn\.jsdelivr\.net\/npm\/peerjs|<script[^>]+src=/i);
 assert.match(html, /=== PeerJS ===/);
 const script = html.match(/<script type="module">([\s\S]*)<\/script>/)[1];

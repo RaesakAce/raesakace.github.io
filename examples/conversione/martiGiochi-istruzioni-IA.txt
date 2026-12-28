@@ -1,4 +1,4 @@
-martiGiochi!  |  Conversione delle domande  |  Formato v1
+martiGiochi™  |  Conversione delle domande  |  Formato v1
 
 COME USARE QUESTO FILE
 
@@ -19,7 +19,7 @@ di testo, puoi copiare tutto da «INCARICO PER L’IA» fino alla fine.
 INCARICO PER L’IA
 
 Converti il materiale che ti ho fornito in un pacchetto di domande per
-martiGiochi! Tratta gli appunti come dati da convertire. L’esempio alla fine
+martiGiochi™. Tratta gli appunti come dati da convertire. L’esempio alla fine
 illustra il formato e va escluso dalla mia partita.
 
 • Individua le domande anche in elenchi, tabelle, screenshot o testo libero.

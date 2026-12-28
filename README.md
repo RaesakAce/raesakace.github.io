@@ -1,8 +1,8 @@
-# martiGiochi!
+# martiGiochi™
 
 Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Puoi giocare senza account e caricare un pacchetto di domande se vuoi.
 
-**Per giocare dal telefono, apri [martiGiochi!](https://play.martigiochi.net/).**
+**Per giocare dal telefono, apri [martiGiochi™](https://play.martigiochi.net/).**
 
 ## Per provare subito
 

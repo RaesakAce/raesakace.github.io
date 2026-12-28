@@ -1,5 +1,5 @@
 export const Logo = () => (
   <div className="logo">
-    martiGiochi<span>!</span>
+    martiGiochi<span>™</span>
   </div>
 );

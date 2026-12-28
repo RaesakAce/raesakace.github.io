@@ -130,6 +130,7 @@ input[maxlength="5"] {
   margin: 0 auto 2%;
 }
 .logo {
+  white-space: nowrap;
   font-size: clamp(40px, 6vw, 76px);
   letter-spacing: -0.09em;
   font-style: italic;
@@ -138,12 +139,14 @@ input[maxlength="5"] {
   text-shadow: 0 0.055em 0 #ffce31;
 }
 .cover .logo {
-  font-size: 16cqw;
+  font-size: 14.5cqw;
+  padding-right: 0.22em;
 }
 .logo span {
   color: var(--coral);
-  -webkit-text-stroke: 0.035em var(--ink);
-  margin-left: 0.04em;
+  -webkit-text-stroke: 0.018em var(--ink);
+  margin-left: 0.08em;
+  letter-spacing: normal;
 }
 .card,
 .btn,
