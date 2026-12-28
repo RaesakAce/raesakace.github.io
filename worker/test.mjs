@@ -10,7 +10,7 @@ const env = {
   TURN_KEY_API_TOKEN: "private-token",
   ISSUANCE: { limit: async () => ({ success: true }) },
 };
-const origin = "https://git.raesak.cloud";
+const origin = "https://play.martigiochi.net";
 function call(token, room = "ABCDE", path = "/ice", source = origin) {
   return worker.fetch(
     new Request("https://worker.invalid" + path, {
@@ -52,7 +52,24 @@ globalThis.fetch = async (url, init) => {
   });
 };
 try {
-  assert.equal((await call(owner, "ABCDE", "/activate")).status, 204);
+  const activation = await call(owner, "ABCDE", "/activate");
+  assert.equal(activation.status, 204);
+  assert.equal(activation.headers.get("Access-Control-Allow-Origin"), origin);
+  assert.equal(
+    (await call(owner, "ABCDE", "/activate", "https://git.raesak.cloud")).status,
+    403,
+  );
+  for (const path of ["/activate", "/ice"]) {
+    const preflight = await worker.fetch(
+      new Request("https://worker.invalid" + path, {
+        method: "OPTIONS",
+        headers: { Origin: origin },
+      }),
+      env,
+    );
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), origin);
+  }
   assert.equal(
     (await call(owner, "ABCDE", "/ice", "https://other.invalid")).status,
     403,

@@ -38,7 +38,7 @@ try {
     return worker.fetch(
       new Request(url, {
         method: init.method,
-        headers: { ...init.headers, Origin: "https://git.raesak.cloud" },
+        headers: { ...init.headers, Origin: "https://play.martigiochi.net" },
       }),
       env,
     );

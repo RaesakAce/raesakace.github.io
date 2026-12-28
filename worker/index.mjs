@@ -1,4 +1,4 @@
-const origin = "https://git.raesak.cloud";
+const origin = "https://play.martigiochi.net";
 const lifetime = 12 * 60 * 60;
 const bytes = (value) => new TextEncoder().encode(value);
 const hex = (buffer) =>

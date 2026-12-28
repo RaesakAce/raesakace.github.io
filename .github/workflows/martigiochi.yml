@@ -19,10 +19,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - uses: actions/upload-artifact@v7
+      - name: Prepara la radice del sito
+        id: sito
+        run: |
+          mkdir -p _site/martigiochi
+          cp martiGiochi.html _site/index.html
+          cp .github/pages/redirect.html _site/martigiochi/index.html
+          echo "sha256=$(sha256sum _site/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
         with:
-          name: martigiochi
-          path: martiGiochi.html
+          path: _site
+    outputs:
+      sha256: ${{ steps.sito.outputs.sha256 }}
 
   pubblica:
     needs: verifica
@@ -30,37 +38,25 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: martigiochi-pages
     permissions:
-      contents: write
+      contents: read
       pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: gh-pages
-      - uses: actions/download-artifact@v8
-        with:
-          name: martigiochi
-          path: ${{ runner.temp }}/release
-      - name: Aggiorna la pagina di martiGiochi
-        run: |
-          mkdir -p martigiochi
-          cp "$RUNNER_TEMP/release/martiGiochi.html" martigiochi/index.html
-          git add -- martigiochi/index.html
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "martiGiochi ${GITHUB_SHA}"
-            git push origin HEAD:gh-pages
-          fi
-      - name: Richiedi la build Pages e verifica la versione pubblicata
+      - name: Pubblica su GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Verifica il file pubblicato sul dominio personalizzato
         env:
-          GH_TOKEN: ${{ github.token }}
+          SHA256: ${{ needs.verifica.outputs.sha256 }}
         run: |
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
-          for attempt in {1..40}; do
-            if curl -fsSL --max-time 10 "${site%/}/martigiochi/index.html?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/online.html" &&
-               cmp -s martigiochi/index.html "$RUNNER_TEMP/online.html"; then
-              echo "Pubblicato su ${site%/}/martigiochi/" >> "$GITHUB_STEP_SUMMARY"
+          site="https://play.martigiochi.net/"
+          for attempt in {1..60}; do
+            if curl -fsS --max-time 10 "${site}?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/online.html" &&
+               echo "$SHA256  $RUNNER_TEMP/online.html" | sha256sum --check --status; then
+              echo "Pubblicato su $site" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10

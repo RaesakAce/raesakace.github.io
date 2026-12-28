@@ -2,7 +2,7 @@
 
 Quiz a voce con un presentatore e fino a 12 giocatori. Il tablet o telefono del presentatore conserva lo stato ufficiale. Puoi giocare senza account e caricare un pacchetto di domande se vuoi.
 
-**Per giocare dal telefono, apri [martiGiochi!](https://git.raesak.cloud/martigiochi/).** La pagina principale del dominio ospita Riichi Helper.
+**Per giocare dal telefono, apri [martiGiochi!](https://play.martigiochi.net/).**
 
 ## Per provare subito
 
@@ -34,7 +34,7 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 
 ## Editor domande
 
-Apri [Editor domande](https://git.raesak.cloud/martigiochi/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
+Apri [Editor domande](https://play.martigiochi.net/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
 
 1. Premi **Crea pacchetto** e dagli un nome oppure usa **Importa pacchetto** per aprire uno ZIP o un JSON esistente. Ogni importazione crea un nuovo progetto. Se alcune domande sono illeggibili, controlla il rapporto prima di importare quelle valide.
 2. Scegli **Nuova domanda**, categoria e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. Opera e note sono riservate al conduttore.
@@ -171,13 +171,15 @@ I test in `tests/` coprono regole, replica, salvataggi, rientro e connessioni. P
 
 ## Pubblicazione su GitHub Pages
 
-Il sito usa la radice di `gh-pages` per Riichi. Il workflow martiGiochi verifica ogni push su `martigiochi`. Per pubblicare la versione scelta, esegui questi comandi sul branch `martigiochi`, dopo aver committato i sorgenti.
+GitHub Pages usa GitHub Actions e il dominio personalizzato `play.martigiochi.net`. L’ambiente `github-pages` autorizza il branch `martigiochi`. Il workflow martiGiochi verifica ogni push su `martigiochi`. Per pubblicare la versione scelta, esegui questi comandi sul branch `martigiochi`, dopo aver committato i sorgenti.
 
 ```sh
 git commit --allow-empty -m "Pubblica martiGiochi"
 git push origin martigiochi
 ```
 
-Il messaggio del commit in cima al push deve corrispondere esattamente. Dopo i test il job **pubblica** aggiorna il solo file `martigiochi/index.html` su `gh-pages`, richiede una build Pages e confronta la copia online con quella testata. Un conflitto con un aggiornamento contemporaneo interrompe il push. La destinazione è [git.raesak.cloud/martigiochi/](https://git.raesak.cloud/martigiochi/).
+Il messaggio del commit in cima al push deve corrispondere esattamente. Il job **verifica** testa la build e prepara `martiGiochi.html` come `index.html` alla radice. Il percorso `/martigiochi/` sul nuovo dominio rimanda alla radice conservando il codice stanza e il frammento dell’invito. Il job **pubblica** distribuisce direttamente l’artefatto su Pages e controlla che la versione HTTPS coincida con quella testata.
 
-Il workflow di Riichi ricostruisce la radice di `gh-pages` e un suo deploy può rimuovere la sottocartella. In quel caso ripeti il rilascio di martiGiochi. Il pulsante **Run workflow** richiede che il workflow sia presente anche sul branch predefinito `master`. Il rilascio tramite commit funziona dal solo branch di lavoro.
+Il branch `gh-pages` conserva la vecchia pubblicazione di Riichi ed è indipendente dal sito attivo. Mantieni la sorgente di Pages su GitHub Actions. Il pulsante **Run workflow** richiede che il workflow sia presente anche sul branch predefinito `master`. Il rilascio tramite commit funziona dal solo branch di lavoro.
+
+Il Worker TURN accetta l’origine `https://play.martigiochi.net`. Se cambi dominio, aggiorna anche il Worker, i test, il link di attivazione privato e il controllo HTTPS del workflow. I progetti dell’editor e le sessioni salvate sono locali al dominio e al percorso. Esporta i pacchetti prima di un trasferimento e riattiva il relay sul nuovo dominio con il link privato.
