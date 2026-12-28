@@ -10,8 +10,7 @@ import {
 
 try {
   const host = await browser();
-  await host.click("Crea stanza");
-  const code = host.doc.querySelector(".strip b").textContent;
+  const code = await host.createRoom();
   const guests = await Promise.all(
     ["Ada", "Leo"].map(async (name) => {
       const guest = await browser("?stanza=" + code);

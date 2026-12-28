@@ -54,8 +54,7 @@ try {
     { ...provisioned.win.localStorage },
     request,
   );
-  await tablet.click("Crea stanza");
-  const room = tablet.doc.querySelector(".strip b").textContent;
+  const room = await tablet.createRoom();
   assert.equal(peers.get("scatto-v1-" + room).servers.length, 3);
   assert.ok(!JSON.stringify(session(tablet)).includes(privateToken));
   await tablet.click("Invita");
@@ -86,8 +85,7 @@ try {
   assert.deepEqual(relayRequests, ["/activate", "/ice", "/ice"]);
   assert.ok(!JSON.stringify(visitor.win.localStorage).includes("invito"));
   const direct = await browser("", {}, request);
-  await direct.click("Crea stanza");
-  const directCode = direct.doc.querySelector(".strip b").textContent;
+  const directCode = await direct.createRoom();
   assert.equal(peers.get("scatto-v1-" + directCode).servers.length, 2);
   assert.equal(relayRequests.length, 3);
   const offline = await browser(
@@ -97,8 +95,7 @@ try {
       throw Error();
     },
   );
-  await offline.click("Crea stanza");
-  const offlineRoom = offline.doc.querySelector(".strip b").textContent;
+  const offlineRoom = await offline.createRoom();
   assert.equal(peers.get("scatto-v1-" + offlineRoom).servers.length, 2);
   await offline.click("Stato rete");
   assert.match(offline.text(), /Relay non disponibile/);

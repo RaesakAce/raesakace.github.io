@@ -3,8 +3,7 @@ import { browser, closeBrowsers, pause, session, waitFor } from "./browser.mjs";
 
 try {
   const host = await browser();
-  await host.click("Crea stanza");
-  const code = session(host).game.code;
+  const code = await host.createRoom();
   const join = async (name, storage) => {
     const guest = await browser("?stanza=" + code, storage);
     guest.write(name);

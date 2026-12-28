@@ -24,8 +24,7 @@ try {
   assert.equal(admin.doc.querySelector(".points").textContent, "1");
   await admin.click("Esci");
   await admin.click("Esci");
-  await admin.click("Crea stanza");
-  const code = admin.doc.querySelector(".strip b").textContent;
+  const code = await admin.createRoom();
   await admin.click("Invita");
   assert.match(admin.doc.querySelector("img").src, /^data:image\/svg/);
   await admin.click("Chiudi pannello");

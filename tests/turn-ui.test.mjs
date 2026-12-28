@@ -10,8 +10,7 @@ import {
 
 try {
   const host = await browser();
-  await host.click("Crea stanza");
-  const code = host.doc.querySelector(".strip b").textContent;
+  const code = await host.createRoom();
   const guests = [];
   for (const name of ["Irene", "Dario", "Anna"]) {
     const guest = await browser("?stanza=" + code);

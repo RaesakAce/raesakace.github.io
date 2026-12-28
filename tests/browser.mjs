@@ -92,6 +92,15 @@ export async function browser(query = "", storage = {}, request) {
     win,
     doc,
     text: () => doc.body.textContent,
+    // Both relay setup and the peer's open event can outlast the first render.
+    async createRoom() {
+      await app.click("Crea stanza");
+      await waitFor(
+        () => app.text().includes("Stanza attiva"),
+        "Il presentatore deve poter ricevere connessioni prima degli inviti",
+      );
+      return doc.querySelector(".strip b").textContent;
+    },
     click: async (label) => {
       const button = Array.from(doc.querySelectorAll("button"))
         .reverse()
