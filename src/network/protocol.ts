@@ -1,10 +1,17 @@
 import type { Buzz, Game, Touch } from "../game";
 import type { Link } from "./peer";
 import type { Update } from "../session/replica";
+import type { Category } from "../quiz/model";
+
+export type TurnAction =
+  | { action: "category"; category: Category }
+  | { action: "mode" | "kind" };
+export type TurnRequest = { type: "turn"; rev: number } & TurnAction;
 
 // The game is shared. Session keys, pending touches and relay credentials stay
 // on the device that owns them. A hello identifies only the joining player.
 export type PlayerMessage =
+  | TurnRequest
   | { type: "ready"; key: string }
   | { type: "hello"; id: string; token: string; name: string }
   | { type: "sync" }

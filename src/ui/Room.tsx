@@ -34,6 +34,10 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
   useEffect(() => {
     if (game.open) setTab("queue");
   }, [game.open, game.round]);
+  // Never leave a category dialog covering a newly opened buzzer.
+  useEffect(() => {
+    if (guest && modal === "category" && !live.turnChoices) show("");
+  }, [guest, modal, live.turnChoices]);
   const waiting = game.players
     .filter((p) => live.session.receipts?.[p.id])
     .map((p) => p.name);
@@ -119,7 +123,7 @@ export function Room({ live, exit }: { live: Live; exit: () => void }) {
           }
         >
           {guest ? (
-            <GuestContext live={live} />
+            <GuestContext live={live} choose={() => show("category")} />
           ) : (
             <div className="host-context card">
               <Turn live={live} edit={() => show("order")} />

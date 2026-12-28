@@ -42,8 +42,10 @@ export type Game = {
   open: boolean;
   opened: number;
   closed: number;
-  // The speaker is informational. Only roundId identifies a buzzer opening.
+  // The turn grants setup controls only. It never gates the buzzer.
   turn?: string;
+  // Absent while setup is locked. An empty list means the pack is exhausted.
+  turnCategories?: Category[];
   category?: Category;
   // Only for the current question when drawing without a fixed category.
   drawnCategory?: Category;

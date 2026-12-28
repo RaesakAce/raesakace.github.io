@@ -15,15 +15,18 @@ export function pool(
 export function availableKinds(questions?: Question[]) {
   return kinds.filter((k) => !questions || questions.some((q) => q.tipo === k));
 }
+export function availableCategories(remaining?: Question[]) {
+  return categories.filter(
+    (c) => !remaining || remaining.some((q) => q.categoria === c),
+  );
+}
 export function chooseCategory(
   game: Game,
   remaining: Question[] | undefined,
   choice: Category | "random" | "",
 ) {
   if (game.open || game.countdown) return;
-  const options = categories.filter(
-    (c) => !remaining || remaining.some((q) => q.categoria === c),
-  );
+  const options = availableCategories(remaining);
   if (
     choice === "random" ? !options.length : choice && !options.includes(choice)
   )

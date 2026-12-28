@@ -6,10 +6,12 @@ import {
   Tv,
   ChevronDown,
   Layers,
+  Shuffle,
+  MinusCircle,
 } from "lucide-react";
-import type { Category } from "../../quiz/model";
+import { categories, type Category } from "../../quiz/model";
 import type { Live } from "../../session/live";
-import { pool } from "../../quiz/draw";
+import { chooseCategory, pool } from "../../quiz/draw";
 
 const icons = {
   "Anime e Manga": BookOpen,
@@ -62,5 +64,64 @@ export function CategoryButton({
       )}
       <ChevronDown size={20} />
     </button>
+  );
+}
+
+export function CategoryChoices({
+  live,
+  close,
+}: {
+  live: Live;
+  close: () => void;
+}) {
+  const { director, game, guest, turnChoices } = live;
+  const remaining = director.pack ? director.remaining : undefined;
+
+  function select(category: Category | "random" | "") {
+    if (guest) {
+      if (!category || category === "random") return;
+      live.requestTurn({ action: "category", category });
+    } else {
+      if (director.disabled) return;
+      chooseCategory(game, remaining, category);
+      live.room.publish();
+    }
+    close();
+  }
+
+  return (
+    <>
+      {categories.map((category) => {
+        const count = pool(remaining, category)?.length;
+        const disabled = guest
+          ? !turnChoices?.includes(category) || live.turnPending
+          : count === 0;
+        return (
+          <button
+            key={category}
+            aria-pressed={game.category === category}
+            disabled={disabled}
+            onClick={() => select(category)}
+          >
+            <CategoryName category={category} />
+            {count !== undefined && <b>{count}</b>}
+          </button>
+        );
+      })}
+      {!guest && (
+        <>
+          <button
+            className="roll-choice"
+            disabled={remaining?.length === 0}
+            onClick={() => select("random")}
+          >
+            <Shuffle /> Categoria casuale
+          </button>
+          <button onClick={() => select("")}>
+            <MinusCircle /> Nessuna categoria
+          </button>
+        </>
+      )}
+    </>
   );
 }

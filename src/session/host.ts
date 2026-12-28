@@ -1,4 +1,6 @@
 import { RoundTimer } from "./timer";
+import { Director } from "../quiz/director";
+import { applyTurnRequest, syncTurnChoices } from "./turnSetup";
 import { Outbox } from "../quiz/media";
 import {
   now,
@@ -25,6 +27,7 @@ export class HostRoom {
   private published: number;
   readonly timer: RoundTimer;
   readonly media: Outbox;
+  readonly director: Director;
 
   constructor(
     private readonly session: Session,
@@ -34,6 +37,7 @@ export class HostRoom {
     this.timer = new RoundTimer(session, () => this.publish(), draw, persist);
     this.published = session.game.rev;
     this.media = new Outbox(this.links, draw);
+    this.director = new Director(session, this, draw, persist);
   }
 
   private get game() {
@@ -62,6 +66,18 @@ export class HostRoom {
   // and whenever the previous revision is missing.
   publish(buzz?: Buzz, newcomer?: Link) {
     this.timer.observe();
+    // A private deck change can affect the player even without a new slide.
+    // Fold the controls into the same revision when an event already exists.
+    if (syncTurnChoices(this.game, this.director)) {
+      buzz = undefined;
+      if (this.published === this.game.rev)
+        record(
+          this.game,
+          this.director.active
+            ? "Domanda selezionata"
+            : "Scelte del turno aggiornate",
+        );
+    }
     const changed = this.published !== this.game.rev;
     const update =
       this.game.rev === this.published + 1
@@ -139,6 +155,11 @@ export class HostRoom {
         return;
       }
       if (!id || this.links.get(id) !== c) return;
+      if (m.type === "turn") {
+        if (applyTurnRequest(this.game, this.director, id, m)) this.publish();
+        else this.snapshot(c);
+        return;
+      }
       if (m.type === "ready") this.media.acknowledge(m.key, c);
       if (m.type === "sync") this.snapshot(c);
       if (m.type === "ping") {

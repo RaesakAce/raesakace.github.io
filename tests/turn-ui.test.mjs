@@ -24,6 +24,9 @@ try {
     );
   }
   const [irene, dario, anna] = guests;
+  const controls = (g) =>
+    g.doc.querySelectorAll(".turn-category, .dice-player button").length;
+  assert.ok(guests.every((g) => !controls(g)));
   await host.click("Ordine di gioco");
   await host.click("Sposta su Anna");
   await host.click("Dai il turno a Irene");
@@ -57,13 +60,53 @@ try {
   );
   assert.equal(session(host).turnOrder.length, 3);
   assert.equal(session(anna).turnOrder, undefined);
+  assert.deepEqual(guests.map(controls), [0, 0, 3]);
+  await anna.click("Scegli categoria");
+  assert.equal(anna.doc.querySelectorAll(".choice-menu button").length, 5);
+  await anna.click("Videogiochi");
+  await waitFor(
+    () => guests.every((g) => g.text().includes("Videogiochi")),
+    "Categoria del giocatore visibile a tutti",
+  );
+  network.deliver = (_, m) => (m.type === "turn" ? [1, 120] : [1]);
+  await anna.click("Lancia modalità");
+  await waitFor(() => session(anna).game.rolls === 1, "Tiro modalità");
+  await anna.click("Lancia tipo di quiz");
+  await waitFor(
+    () => guests.every((g) => session(g).game.quiz.rolls === 1),
+    "Tiro tipo di quiz",
+  );
+  await pause(150);
+  for (const app of [host, ...guests]) {
+    const { game } = session(app);
+    assert.equal(game.rolls, 1);
+    assert.equal(game.quiz.rolls, 1);
+    assert.equal(game.mode, session(host).game.mode);
+    assert.equal(game.quiz.type, session(host).game.quiz.type);
+    assert.ok(
+      game.history.slice(0, 3).every((e) => e.text.endsWith(" · Anna")),
+    );
+  }
+  await anna.click("Scegli categoria");
+  await host.click("Turno successivo");
+  await waitFor(
+    () => !anna.doc.querySelector(".modal") && controls(dario) === 3,
+    "Il menu si chiude quando cambia il turno",
+  );
+  await host.click("Turno precedente");
+  await host.click("Scegli categoria");
+  await host.click("Serie TV");
+  await waitFor(() => controls(anna) === 3, "Restituzione turno");
+  await anna.click("Scegli categoria");
   network.deliver = (_, m) => (m.type === "pong" ? [] : [1]);
   irene.win.dispatchEvent(new irene.win.Event("online"));
   await host.click("Apri buzzer");
   await waitFor(
     () => guests.every((g) => g.doc.querySelector(".bigbuzz:enabled")),
-    "Turno solo informativo",
+    "Buzzer disponibile a tutti",
   );
+  assert.equal(anna.doc.querySelector(".modal"), null);
+  assert.ok(guests.every((g) => !controls(g)));
   await irene.click("Prenotati");
   await waitFor(
     () => host.text().includes("Tocchi in sincronizzazione"),
@@ -91,7 +134,7 @@ try {
   );
   assert.ok(anna.doc.querySelector(".bigbuzz:enabled"));
   console.log(
-    "OK · scelte e ordine del conduttore, turno informativo e tocco in sincronizzazione",
+    "OK · scelte del conduttore e del giocatore, duplicati e tocco in sincronizzazione",
   );
 } finally {
   closeBrowsers();

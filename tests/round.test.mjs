@@ -5,7 +5,6 @@ const { create, pass, receive, now, toggle, score, undoScore, graceMs } =
   await source("src/game.ts");
 const { applyUpdate, updateFor } = await source("src/session/replica.ts");
 const { HostRoom } = await source("src/session/host.ts");
-const { Director } = await source("src/quiz/director.ts");
 const { Launch } = await source("src/session/launch.ts");
 const { reroll } = await source("src/quiz/draw.ts");
 const { flaggedZip } = await source("src/quiz/flags.ts");
@@ -14,7 +13,7 @@ const noop = () => {};
 function demo() {
   const session = create("demo");
   const room = new HostRoom(session, noop, noop);
-  const director = new Director(session, room, noop, noop);
+  const { director } = room;
   const live = {
     session,
     game: session.game,

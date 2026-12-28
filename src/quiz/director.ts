@@ -55,6 +55,10 @@ export class Director {
     this.stopped = true;
     this.room.media.keep([]);
   }
+  private refreshChoices() {
+    if (this.game.turn) this.room.publish();
+    else this.draw();
+  }
   private update(message?: string) {
     if (this.stopped) return;
     if (message) {
@@ -62,7 +66,7 @@ export class Director {
       this.room.publish();
     } else {
       this.save();
-      this.draw();
+      this.refreshChoices();
     }
   }
   async restore() {
@@ -84,7 +88,7 @@ export class Director {
         "Pacchetto non recuperabile. Ricarica il file per continuare.";
     } finally {
       this.busy = false;
-      if (!this.stopped) this.draw();
+      if (!this.stopped) this.refreshChoices();
     }
   }
   private clearAttempts() {

@@ -1,17 +1,11 @@
-import { Dices, Shuffle, MinusCircle } from "lucide-react";
+import { Dices } from "lucide-react";
 import type { Live } from "../../session/live";
 import { faces, roll } from "../../game";
-import { categories, kinds } from "../../quiz/model";
+import { kinds } from "../../quiz/model";
 import { typeName } from "../../quiz/kinds";
-import {
-  chooseCategory,
-  chooseMode,
-  chooseKind,
-  pool,
-  rollType,
-} from "../../quiz/draw";
+import { chooseMode, chooseKind, pool, rollType } from "../../quiz/draw";
 import { kindIcons } from "../quiz/kindIcons";
-import { CategoryName } from "./Category";
+import { CategoryName, CategoryChoices } from "./Category";
 
 export type Choice = "category" | "mode" | "kind";
 export const labels = {
@@ -28,11 +22,11 @@ export function ChoiceMenu({
   choice: Choice;
   close: () => void;
 }) {
-  const { game, director, room } = live;
+  const { game, director, room, guest } = live;
   const remaining = director.pack ? director.remaining : undefined;
   const scoped = pool(remaining, game.category);
   function apply(action: () => void) {
-    if (director.disabled) return;
+    if (guest || director.disabled) return;
     action();
     room.publish();
     close();
@@ -47,39 +41,7 @@ export function ChoiceMenu({
       )}
       <div className="choice-menu">
         {choice === "category" ? (
-          <>
-            {categories.map((c) => {
-              const count = pool(remaining, c)?.length;
-              return (
-                <button
-                  key={c}
-                  aria-pressed={game.category === c}
-                  disabled={count === 0}
-                  onClick={() =>
-                    apply(() => chooseCategory(game, remaining, c))
-                  }
-                >
-                  <CategoryName category={c} />
-                  {count !== undefined && <b>{count}</b>}
-                </button>
-              );
-            })}
-            <button
-              className="roll-choice"
-              disabled={remaining?.length === 0}
-              onClick={() =>
-                apply(() => chooseCategory(game, remaining, "random"))
-              }
-            >
-              <Shuffle />
-              Categoria casuale
-            </button>
-            <button
-              onClick={() => apply(() => chooseCategory(game, remaining, ""))}
-            >
-              <MinusCircle /> Nessuna categoria
-            </button>
-          </>
+          <CategoryChoices live={live} close={close} />
         ) : choice === "mode" ? (
           <>
             {[...new Set(faces)].map((mode) => (

@@ -1,7 +1,6 @@
 import { Launch } from "./launch";
 import { watchPage } from "./pageEvents";
 import { Inbox } from "../quiz/media";
-import { Director } from "../quiz/director";
 import { now, toggle, type Game, type Session } from "../game";
 import { Relay } from "../network/relay";
 import {
@@ -13,7 +12,7 @@ import {
 } from "../network/peer";
 import { save } from "./storage";
 import { HostRoom } from "./host";
-import { send, type HostMessage } from "../network/protocol";
+import { send, type HostMessage, type TurnAction } from "../network/protocol";
 import { applyUpdate } from "./replica";
 import { PlayerBuzzer } from "./playerBuzzer";
 
@@ -22,7 +21,7 @@ import { PlayerBuzzer } from "./playerBuzzer";
 export class Live {
   readonly launch = new Launch(this);
   readonly room: HostRoom;
-  readonly director: Director;
+  private turnPendingUntil = 0;
   readonly images = new Inbox();
   readonly relay = new Relay();
   peer?: Peer;
@@ -47,7 +46,33 @@ export class Live {
     const persistNow = () => this.persist(true);
     this.buzzer = new PlayerBuzzer(session, persistNow, draw);
     this.room = new HostRoom(session, persistNow, draw);
-    this.director = new Director(session, this.room, draw, persistNow);
+  }
+
+  get director() {
+    return this.room.director;
+  }
+
+  get turnChoices() {
+    return this.guest &&
+      this.online &&
+      this.game.turn === this.session.id &&
+      !this.game.open &&
+      !this.game.countdown &&
+      !this.game.slide
+      ? this.game.turnCategories
+      : undefined;
+  }
+
+  get turnPending() {
+    return this.turnPendingUntil > now();
+  }
+
+  requestTurn(action: TurnAction) {
+    if (!this.turnChoices || this.turnPending || !this.host?.open) return;
+    // Wait for the authoritative state, with a fallback if the channel stalls.
+    this.turnPendingUntil = now() + 2500;
+    send(this.host, { type: "turn", rev: this.game.rev, ...action });
+    this.draw();
   }
 
   get warning() {
@@ -219,6 +244,7 @@ export class Live {
   }
 
   private apply(game: Game, host: Link, at: number) {
+    this.turnPendingUntil = 0;
     // Reconcile against the old round before installing the new snapshot.
     this.buzzer.reconcile(game);
     this.session.game = game;

@@ -13,17 +13,18 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 1. Pubblica il contenuto di dist su GitHub Pages mantenendo index.html e assets nella stessa posizione relativa. In alternativa carica il solo `martiGiochi.html` rinominato index.html nella cartella pubblicata. Servono HTTPS e Internet. Un QR generato da un file locale non è condivisibile.
 2. Dal telefono del presentatore apri il sito e premi **Crea stanza**. Aspetta “Stanza attiva”. Tocca il codice per mostrare il QR o copiare il link. I giocatori possono anche inserire codice e nome dalla pagina iniziale.
 3. Controlla le connessioni con l’icona del segnale e fai un giro di prova. Tieni il telefono dell’admin in primo piano e, se possibile, in carica.
-4. Scegli chi è di turno e imposta la categoria indicata dal giocatore. A buzzer chiuso tocca il nome della modalità o del tipo di quiz per sceglierli manualmente, oppure premi **Lancia** sul dado corrispondente. In cronologia trovi le scelte manuali e i tiri. Solo i tiri incrementano il contatore del dado.
+4. Assegna il turno per permettere al giocatore di scegliere la categoria e lanciare i due dadi dal telefono. Puoi anche gestire tutto dal tablet. A buzzer chiuso tocca il nome della modalità o del tipo di quiz per sceglierli manualmente, oppure premi **Lancia** sul dado corrispondente. In cronologia trovi le scelte manuali e i tiri. Solo i tiri incrementano il contatore del dado.
 5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura azzera la coda e cancella anche i tocchi ancora in attesa.
 6. In **Coda** assegna **−1**, **+1** o **+2** a chi si è prenotato. In **Punti** puoi correggere il punteggio di qualsiasi giocatore, anche sotto zero. Usa **Annulla** entro cinque secondi o apri **Cronologia** e annulla una singola assegnazione tra gli ultimi 150 eventi. La correzione conserva le assegnazioni successive.
 
 ### Turno, categoria e dadi
 
-- Il turno è facoltativo e informativo. Usa le frecce per passare al giocatore precedente o successivo, anche a buzzer aperto. L’ordine è circolare. Tocca il nome o l’icona della lista per assegnare il turno a chi vuoi, saltare un giocatore o scegliere **Nessun turno attivo**. Il giocatore vede **È il tuo turno!**. Gli altri vedono il suo nome. Il microfono lo identifica anche in classifica.
+- Il turno è facoltativo. Usa le frecce per passare al giocatore precedente o successivo, anche a buzzer aperto. L’ordine è circolare. Tocca il nome o l’icona della lista per assegnare il turno a chi vuoi, saltare un giocatore o scegliere **Nessun turno attivo**. Il giocatore vede **È il tuo turno!**. Gli altri vedono il suo nome. Il microfono lo identifica anche in classifica.
 - In **Ordine di gioco** trascina le maniglie, usa le frecce verticali o premi **Mescola ordine**. Il giocatore di turno mantiene il turno. Chi si disconnette conserva la posizione e i nuovi arrivati si aggiungono in fondo. Il tablet conserva ordine e selezioni quando riprendi la stanza.
-- Il conduttore controlla la categoria sopra i dadi. **Categoria casuale** ne sceglie una tra quelle disponibili. Rimane selezionata anche cambiando turno. **Nessuna categoria** toglie il filtro. Se il tipo corrente è disponibile nella nuova categoria resta selezionato.
+- Chi è di turno può scegliere una delle categorie disponibili e premere **Lancia** per la modalità e il tipo di quiz. Può ripetere i tiri finché il conduttore non estrae una domanda, avvia il conto alla rovescia, apre il buzzer o cambia turno. La cronologia indica chi ha effettuato la scelta.
+- Il conduttore può sempre intervenire nella preparazione. Solo lui può scegliere manualmente la modalità e il tipo di quiz, estrarre la domanda o togliere il filtro di categoria. **Categoria casuale** ne sceglie una tra quelle disponibili. Rimane selezionata anche cambiando turno. **Nessuna categoria** toglie il filtro. Se il tipo corrente è disponibile nella nuova categoria resta selezionato.
 - Il dado **Modalità** ha tre facce Normale, una 1 v 1, una Jolly e una Tutti contro tutti. Il dado **Tipo di quiz** estrae con uguale probabilità fra i tipi disponibili nella categoria. Senza pacchetto ogni tipo ha il 25% di probabilità.
-- Le scelte sono visibili ai giocatori. Solo il conduttore può cambiarle. Il turno e la modalità lasciano invariati la coda, l’assegnazione manuale dei punti e l’accesso al buzzer. La stessa domanda può comprendere più aperture del buzzer senza cambiare giocatore.
+- Le scelte sono visibili a tutti. Il dispositivo del conduttore esegue i tiri e verifica il turno e le categorie disponibili. Il turno e la modalità lasciano invariati la coda, l’assegnazione manuale dei punti e l’accesso al buzzer. La stessa domanda può comprendere più aperture del buzzer senza cambiare giocatore.
 
 ### Condurre la manche
 
@@ -147,7 +148,7 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Area | File | Responsabilità |
 | --- | --- | --- |
 | Avvio e interfaccia | `src/main.tsx`, `src/ui/` | Navigazione, stanza, dadi, buzzer, classifica e stato rete |
-| Turni | `src/ui/turn/`, `src/session/turns.ts` | Ordine privato del conduttore, trascinamento e indicazione pubblica del giocatore di turno |
+| Turni | `src/ui/turn/`, `src/session/turns.ts`, `src/session/turnSetup.ts` | Ordine privato del conduttore, indicazione del turno e verifica delle richieste di categoria e tiro |
 | Selezione della manche | `src/ui/setup/`, `src/ui/Dice.tsx`, `src/quiz/draw.ts` | Categoria, modalità, tipo di quiz, disponibilità e tiri dei dadi |
 | Conduzione della manche | `src/ui/round/`, `src/session/timer.ts`, `src/session/launch.ts` | Comandi della coda, annullamento punti, timer e conto alla rovescia con apertura del buzzer |
 | Regole | `src/game.ts` | Stato della partita, turni, punteggi, coda e cronologia |

@@ -13,12 +13,17 @@ export function Dice({
   live: Live;
   choose: (choice: Choice) => void;
 }) {
-  const { game, guest, director } = live;
+  const { game, guest, director, turnChoices } = live;
   const remaining = director.pack ? director.remaining : undefined;
   const options = pool(remaining, game.category);
   const kind = game.quiz?.type && kindForRoll(game.quiz.type);
   const count = options?.filter((q) => q.tipo === kind).length;
   const canChoose = !guest && !director.disabled;
+  const canRollType = turnChoices
+    ? game.category
+      ? turnChoices.includes(game.category)
+      : turnChoices.length > 0
+    : options?.length !== 0;
   const dice = [
     {
       key: "mode",
@@ -45,7 +50,7 @@ export function Dice({
         {dice.map(({ key, result, count, manual, roll, Icon, color }) => {
           const label = labels[key];
           const name = label.toLowerCase();
-          const locked = key === "kind" && options?.length === 0;
+          const locked = key === "kind" && !canRollType;
           const rolled =
             result &&
             !manual &&
@@ -80,12 +85,13 @@ export function Dice({
                   )}
                 </h2>
               </div>
-              {!guest && (
+              {(!guest || turnChoices) && (
                 <button
                   className="btn ink"
                   aria-label={"Lancia " + name}
-                  disabled={!canChoose || locked}
+                  disabled={locked || (guest ? live.turnPending : !canChoose)}
                   onClick={() => {
+                    if (guest) return live.requestTurn({ action: key });
                     roll();
                     live.room.publish();
                   }}

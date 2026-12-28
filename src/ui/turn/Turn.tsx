@@ -1,4 +1,10 @@
-import { ChevronLeft, ChevronRight, ListOrdered, Mic } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ListOrdered,
+  Mic,
+} from "lucide-react";
 import type { Live } from "../../session/live";
 import { adjacent, assignTurn, rotation } from "../../session/turns";
 import { CategoryName } from "../setup/Category";
@@ -57,8 +63,14 @@ export function Turn({ live, edit }: { live: Live; edit: () => void }) {
   );
 }
 
-export function GuestContext({ live }: { live: Live }) {
-  const { game } = live;
+export function GuestContext({
+  live,
+  choose,
+}: {
+  live: Live;
+  choose: () => void;
+}) {
+  const { game, turnChoices } = live;
   const player = game.players.find((p) => p.id === game.turn);
   const category = game.drawnCategory ?? game.category;
   if (!player && !category) return null;
@@ -71,7 +83,28 @@ export function GuestContext({ live }: { live: Live }) {
           {mine ? "È il tuo turno!" : "Turno di " + player.name}
         </strong>
       )}
-      {category && <CategoryName category={category} />}
+      {turnChoices ? (
+        <button
+          className="turn-category"
+          aria-label="Scegli categoria"
+          disabled={live.turnPending || !turnChoices.length}
+          onClick={choose}
+        >
+          {turnChoices.length ? (
+            <>
+              <CategoryName category={category} />
+              {category && !turnChoices.includes(category) && (
+                <small>Esaurita</small>
+              )}
+              <ChevronDown size={20} />
+            </>
+          ) : (
+            "Categorie esaurite"
+          )}
+        </button>
+      ) : (
+        category && <CategoryName category={category} />
+      )}
     </div>
   );
 }
