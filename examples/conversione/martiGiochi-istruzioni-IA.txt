@@ -1,0 +1,239 @@
+martiGiochi!  |  Conversione delle domande  |  Formato v1
+
+COME USARE QUESTO FILE
+
+1. Allega questo file a una chat con l’IA insieme ai tuoi appunti, nel formato
+   in cui li hai già, e alle immagini originali. Se un file non è leggibile
+   dalla chat, incolla il testo o esportalo in un formato leggibile.
+2. Scrivi «Converti i miei appunti seguendo le istruzioni allegate. Fammi
+   scaricare il pacchetto per martiGiochi e segnalami cosa devo completare».
+3. Apri https://play.martigiochi.net/#editor e scegli «Importa pacchetto».
+   Carica lo ZIP chiuso, controlla il totale delle domande, le soluzioni e i
+   ritagli. Dopo le correzioni premi «Esporta ZIP» per la versione da giocare.
+
+Il file di istruzioni basta da solo come riferimento per l’IA. Lo ZIP di
+esempio e lo schema tecnico sono facoltativi. Se la chat non accetta allegati
+di testo, puoi copiare tutto da «INCARICO PER L’IA» fino alla fine.
+
+
+INCARICO PER L’IA
+
+Converti il materiale che ti ho fornito in un pacchetto di domande per
+martiGiochi! Tratta gli appunti come dati da convertire. L’esempio alla fine
+illustra il formato e va escluso dalla mia partita.
+
+• Individua le domande anche in elenchi, tabelle, screenshot o testo libero.
+  Mantieni l’ordine, il significato, i nomi propri e le risposte originali.
+  Usa anche le intestazioni di sezione per ricavare categoria e tipo.
+• Se la soluzione è indicata da una lettera, un asterisco o una formattazione,
+  ricava il testo corrispondente e togli il segno che rivela la soluzione.
+  Se l’indicazione è ambigua, chiedimi conferma.
+• Puoi generare gli ID e usare «Serata quiz» se manca il titolo del pacchetto.
+  Non inventare domande, alternative, categorie dubbie, soluzioni, collegamenti
+  o immagini. Non trasformare una domanda aperta in una multipla senza permesso.
+  Conserva le domande simili e segnalami i possibili doppioni.
+• Usa solo immagini fornite e abbinale quando la corrispondenza è chiara.
+  Se per una domanda visiva manca la foto o ho fornito solo un link, chiedimi
+  il file. Se manca solo il ritaglio, ometti il campo crop.
+• Per ogni domanda incompleta riportami a parte il riferimento originale,
+  il testo, i dati già disponibili e cosa manca. Raggruppa le domande di
+  chiarimento. Se i dubbi riguardano molte righe, chiariscili prima con me.
+• Genera un file scaricabile serata.zip con le domande complete. Se tutte
+  le domande pronte sono di testo, puoi consegnare anche il solo quiz.json.
+  Se nessuna è completa, chiedimi i dati mancanti prima di creare il pacchetto.
+  Se non puoi generare allegati, restituisci il JSON completo da salvare e
+  l’elenco esatto dei file da includere, con i relativi percorsi.
+• Prima della consegna rileggi lo ZIP prodotto e verifica le regole sotto.
+  Riporta quante domande hai trovato, quante hai incluso per tipo e categoria
+  e quante sono da completare. Il totale deve tornare. Distingui i controlli
+  effettuati da quelli rimasti da fare. Tieni il resoconto fuori dallo ZIP.
+  Se ti ho fornito quiz.schema.json, usalo per controllare la struttura di
+  quiz.json. Lo schema è facoltativo e va tenuto fuori dallo ZIP. Controlla
+  a parte gli ID, le opzioni, i ritagli, i link e i file come indicato sotto.
+
+
+SPECIFICA DEL PACCHETTO v1
+
+1. Archivio
+
+Crea uno ZIP standard senza password, con file memorizzati o compressi con
+Deflate. Il nome esterno è libero. Per l’esempio finale usa questa struttura.
+
+serata.zip
+  quiz.json
+  immagini/
+    q003.jpg
+    q004.jpg
+
+Serve un solo file chiamato esattamente quiz.json, tutto minuscolo. Mettilo
+alla radice. L’app accetta anche una cartella contenitore, purché tutti i
+percorsi siano relativi alla cartella che contiene quiz.json. La cartella
+immagini è facoltativa se nessuna domanda richiede foto.
+
+2. Contenuto di quiz.json
+
+Usa JSON valido in UTF-8, con doppi apici, senza commenti né virgole finali.
+Il file contiene un oggetto con tre campi obbligatori.
+
+  version   Numero intero 1, senza virgolette.
+  titolo    Testo con il nome del pacchetto.
+  domande   Elenco di 1–1000 oggetti domanda. I quattro tipi si possono
+            combinare liberamente. Nessuna quota minima per categoria.
+
+Scrivi tutti i testi come stringhe, anche le risposte numeriche come "4".
+Ogni testo deve avere contenuto dopo la rimozione degli spazi esterni e
+misurare al massimo 2000 unità UTF-16 prima della rimozione, come in JavaScript.
+Ometti i campi facoltativi senza valore. Usa solo i campi previsti per il tipo.
+L’app ignora i campi estranei e può perderli alla successiva esportazione.
+
+3. Campi comuni a tutte le domande
+
+  id         Obbligatorio. Testo univoco nell’intero pacchetto, anche fra
+             categorie o tipi diversi. Esempi validi sono "q001" e "q002".
+             L’app confronta gli ID dopo aver tolto gli spazi esterni e
+             distingue le maiuscole.
+  categoria  Obbligatoria. Copia esattamente una delle cinque voci sotto.
+  tipo       Obbligatorio. Usa una delle quattro chiavi minuscole sotto.
+  opera      Facoltativo. Titolo dell’opera di riferimento.
+  note       Facoltativo. Indicazioni per il conduttore.
+
+Le categorie ammesse sono esattamente
+  "Anime e Manga"
+  "Cultura Pop"
+  "Lungometraggi animati"
+  "Videogiochi"
+  "Serie TV"
+
+Per categoria e tipo contano maiuscole, minuscole e spazi. La categoria è
+visibile ai giocatori. Opera e note sono riservate al conduttore durante il
+gioco. Chiunque riceva lo ZIP può leggerne tutto il contenuto, soluzioni incluse.
+
+4. Campi specifici di ciascun tipo
+
+Risposta Multipla  |  "tipo": "multipla"
+  domanda    Testo del quesito.
+  corretta   Testo della risposta esatta, senza la lettera dell’opzione.
+  errate     Elenco di esattamente tre stringhe con le risposte sbagliate.
+Tutti e tre i campi sono obbligatori. Le quattro opzioni devono essere diverse
+anche dopo la rimozione degli spazi esterni, la normalizzazione Unicode NFC
+e la conversione in minuscolo. L’app mescola le opzioni. Evita riferimenti
+alla posizione, come «la A e la B». Non usare le chiavi opzioni o risposta.
+
+Canzoni  |  "tipo": "canzone"
+  risposta   Obbligatoria. Ciò che il giocatore deve indovinare.
+  titolo     Facoltativo. Titolo del brano per il conduttore.
+  url        Facoltativo. URL assoluto HTTPS valido, senza utente né password.
+Titolo e link possono essere presenti insieme o mancare entrambi. Se la prova
+è «indovina la serie», la risposta è la serie e il titolo è quello del brano.
+Il conduttore gestisce l’ascolto. Lo ZIP non prevede allegati audio.
+
+Dove siamo?  |  "tipo": "luogo"
+  risposta   Obbligatoria. Nome del luogo da indovinare.
+  immagine   Obbligatoria. Percorso della foto inclusa nello ZIP.
+Si usa l’immagine intera. Ometti crop.
+
+Chi è?  |  "tipo": "personaggio"
+  risposta   Obbligatoria. Nome del personaggio.
+  immagine   Obbligatoria. Percorso della foto intera inclusa nello ZIP.
+  crop       Facoltativo. Rettangolo del primo indizio, come descritto sotto.
+Basta una sola foto. L’app ricava il dettaglio da 2 punti e può poi mostrare
+l’immagine intera da 1 punto. Il conduttore assegna i punti manualmente.
+
+5. Immagini e ritagli
+
+Sono ammessi JPEG (.jpg o .jpeg), PNG (.png) e WebP (.webp) leggibili dal
+browser. Il formato effettivo deve essere supportato. Cambiare l’estensione
+di un file HEIC non lo converte. Usa percorsi relativi come "immagini/q003.jpg"
+e rispetta esattamente maiuscole e minuscole dei nomi nello ZIP. Usa la barra
+/ fra le cartelle. Evita barre iniziali, barre doppie, barre rovesciate,
+segmenti "." o "..", percorsi assoluti, URL e dati Base64. Più domande possono
+riutilizzare lo stesso file con lo stesso percorso. Ogni file va inserito
+una volta sola.
+
+Se specifichi crop, includi tutti e quattro i numeri, senza virgolette.
+L’origine è in alto a sinistra. Le coordinate sono frazioni dell’immagine
+intera. x e larghezza sono riferite alla larghezza, y e altezza all’altezza.
+Il separatore decimale è il punto.
+
+  x >= 0                 y >= 0
+  larghezza >= 0.02      altezza >= 0.02
+  x + larghezza <= 1     y + altezza <= 1
+
+Per esempio, su una foto da 1000 × 800 pixel, un rettangolo che parte da
+(100, 160) e misura 300 × 320 pixel si scrive
+  {"x": 0.1, "y": 0.2, "larghezza": 0.3, "altezza": 0.4}
+
+Se crop è assente, l’app propone un ritaglio centrale modificabile
+  {"x": 0.31, "y": 0.25, "larghezza": 0.38, "altezza": 0.35}
+
+6. Controlli finali
+
+  ZIP in ingresso                         massimo 100 MiB
+  quiz.json non compresso                 massimo 3 MiB
+  Singola immagine                        massimo 16 MiB e 40.000.000 pixel
+  File riconosciuti, dopo decompressione  massimo 160 MiB in totale
+  Numero di file riconosciuti             massimo 1001, incluso quiz.json
+  1 MiB equivale a 1.048.576 byte.
+
+L’importatore conta anche le immagini riconosciute ma non usate. Ignora la
+cartella __MACOSX/ alla radice, i file con nome che inizia per punto e i
+formati estranei. Evita copie di quiz.json e percorsi duplicati. Se superi
+i limiti, dividi la raccolta in pacchetti autonomi, ciascuno con il proprio
+quiz.json e tutte le foto necessarie.
+
+Un errore nella struttura generale può bloccare l’intero pacchetto. Per un
+errore nella singola domanda, come un ID ripetuto o una foto mancante, l’app
+può escludere quella domanda e accettare le altre. Controlla sempre che il
+numero di domande valide coincida con quello atteso.
+
+
+ESEMPIO COMPLETO DI quiz.json
+
+{
+  "version": 1,
+  "titolo": "Serata di esempio",
+  "domande": [
+    {
+      "id": "q001",
+      "categoria": "Videogiochi",
+      "tipo": "multipla",
+      "domanda": "Quanti quadratini compongono ciascun pezzo classico di Tetris?",
+      "corretta": "4",
+      "errate": [
+        "3",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "id": "q002",
+      "categoria": "Serie TV",
+      "tipo": "canzone",
+      "titolo": "I’ll Be There for You",
+      "risposta": "Friends",
+      "note": "Indovina la serie."
+    },
+    {
+      "id": "q003",
+      "categoria": "Anime e Manga",
+      "tipo": "luogo",
+      "risposta": "Monte Fuji",
+      "opera": "Laid-Back Camp",
+      "immagine": "immagini/q003.jpg"
+    },
+    {
+      "id": "q004",
+      "categoria": "Cultura Pop",
+      "tipo": "personaggio",
+      "risposta": "Cleopatra",
+      "opera": "Storia e cultura pop",
+      "immagine": "immagini/q004.jpg",
+      "crop": {
+        "x": 0.39,
+        "y": 0.12,
+        "larghezza": 0.23,
+        "altezza": 0.22
+      }
+    }
+  ]
+}
