@@ -4,6 +4,32 @@ import { now } from "../../game";
 import type { Live } from "../../session/live";
 import type { Slide } from "../../quiz/model";
 
+type SolutionProps = { answer?: string; opera?: string; songTitle?: string };
+
+function Solution({ answer, opera, songTitle }: SolutionProps) {
+  if (!answer && !opera) return null;
+  return (
+    <div role="status" className="solution">
+      {answer && (
+        <>
+          <small>Risposta corretta</small>
+          <strong>{answer}</strong>
+        </>
+      )}
+      {songTitle && (
+        <span>
+          <b>Brano</b> · {songTitle}
+        </span>
+      )}
+      {opera && (
+        <span>
+          <b>Opera</b> · {opera}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function Options({
   values,
   correct,
@@ -65,6 +91,8 @@ function ImageSlide({
       src={src}
       hint={current?.phase === "crop"}
       waiting={!!current}
+      answer={slide.answer}
+      opera={slide.opera}
     />
   );
 }
@@ -73,7 +101,9 @@ export function PhonePicture({
   src,
   hint,
   waiting = true,
-}: {
+  answer,
+  opera,
+}: SolutionProps & {
   src?: string;
   hint: boolean;
   waiting?: boolean;
@@ -81,6 +111,7 @@ export function PhonePicture({
   const [zoom, setZoom] = useState(false);
   return (
     <section className={"card phone-picture" + (zoom ? " enlarged" : "")}>
+      <Solution answer={answer} opera={opera} />
       {src ? (
         <>
           <div className="between">
@@ -113,8 +144,19 @@ export function TextSlide({
 }) {
   return (
     <section className="card question">
-      <h3>{slide.question}</h3>
-      <Options values={slide.options} correct={slide.correct} />
+      {slide.options.length ? (
+        <>
+          <h3>{slide.question}</h3>
+          <Options values={slide.options} correct={slide.correct} />
+          <Solution opera={slide.opera} />
+        </>
+      ) : (
+        <Solution
+          answer={slide.question}
+          songTitle={slide.songTitle}
+          opera={slide.opera}
+        />
+      )}
     </section>
   );
 }

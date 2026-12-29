@@ -16,6 +16,7 @@ import {
   type Kind,
 } from "./model";
 import { renderImage } from "./images";
+import { isRevealed, revealSlide } from "./slides";
 
 export class Director {
   pack?: Pack;
@@ -48,6 +49,9 @@ export class Director {
   }
   get visible() {
     return this.game.slide;
+  }
+  get revealed() {
+    return isRevealed(this.visible);
   }
   get disabled() {
     return this.busy || this.game.open || !!this.game.countdown;
@@ -225,22 +229,27 @@ export class Director {
     toggle(this.game);
     this.room.publish();
   }
-  showText(reveal = false, open = false) {
+  reveal() {
+    const q = this.current;
+    if (this.stopped || this.disabled || !q || this.revealed) return;
+    const slide = revealSlide(q, this.visible);
+    if (!slide) return;
+    this.game.slide = slide;
+    this.markUsed();
+    this.update("Risposta rivelata");
+  }
+  showText(open = false) {
     const q = this.current,
       options = this.active?.options;
-    if (this.disabled || q?.tipo !== "multipla" || !options) return;
-    if (reveal && this.visible?.kind !== "text") return;
+    if (this.disabled || this.visible || q?.tipo !== "multipla" || !options)
+      return;
     this.game.slide = {
       kind: "text",
       question: q.domanda,
       options: [...options],
-      ...(reveal ? { correct: options.indexOf(q.corretta) } : {}),
     };
     this.markUsed();
-    this.present(
-      reveal ? "Risposta rivelata" : "Domanda a scelta multipla",
-      open,
-    );
+    this.present("Domanda a scelta multipla", open);
   }
   setCrop(crop: Crop) {
     if (!this.active || this.disabled || this.visible) return;
@@ -290,7 +299,14 @@ export class Director {
       open || this.session.role === "demo"
         ? 0
         : Math.min(1800, Math.max(500, ...rtts.map((r) => r + 150)));
-    this.game.slide = { kind: "image", ...frame, showAt: now() + lead };
+    // Switching from the detail to the full picture keeps any answer
+    // already shared with the players.
+    this.game.slide = {
+      ...(this.visible?.kind === "image" ? this.visible : {}),
+      kind: "image",
+      ...frame,
+      showAt: now() + lead,
+    };
     delete this.active!.prepared;
     this.room.media.keep([frame.key]);
     this.markUsed();

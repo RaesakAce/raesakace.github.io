@@ -90,7 +90,7 @@ export function PictureControls({ live, file }: { live: Live; file: Blob }) {
           >
             <Eye /> {waiting.length ? "Mostra comunque" : "Mostra a tutti"}
           </button>
-          <LaunchButton live={live} />
+          {!director.revealed && <LaunchButton live={live} />}
         </>
       ) : (
         visible?.phase !== "full" && (

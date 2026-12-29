@@ -40,7 +40,6 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
       </>
     );
   const active = director.active!;
-  const text = director.visible?.kind === "text" ? director.visible : undefined;
   const song = q.tipo === "canzone";
   return (
     <section className="card question">
@@ -60,49 +59,78 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
       {song && q.titolo && <h3>{q.titolo}</h3>}
       {q.tipo !== "multipla" && (
         <div className="solution">
-          <small>Risposta · solo per te</small>
+          <small>
+            {director.revealed ? "Risposta" : "Risposta · solo per te"}
+          </small>
           <strong>{q.risposta}</strong>
         </div>
       )}
-      {(q.opera || q.note) && (
-        <p className="note">{[q.opera, q.note].filter(Boolean).join(" · ")}</p>
+      {q.opera && (
+        <p className="note">
+          <b>Opera</b> · {q.opera}
+        </p>
       )}
-      {song && (
+      {q.note && (
+        <p className="note">
+          <b>Nota privata</b> · {q.note}
+        </p>
+      )}
+      {song && q.url && (
+        <a
+          href={q.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn yellow"
+        >
+          <ExternalLink /> Apri canzone
+        </a>
+      )}
+      {q.tipo === "multipla" && !director.visible && (
         <>
-          {q.url && (
-            <a
-              href={q.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn yellow"
-            >
-              <ExternalLink /> Apri canzone
-            </a>
-          )}
-          <p className="note">
-            Gestisci tu l’ascolto. Sul telefono resta il buzzer.
-          </p>
+          <button
+            className="btn yellow"
+            disabled={director.disabled}
+            onClick={() => director.showText()}
+          >
+            <Eye /> Mostra ai giocatori
+          </button>
+          <LaunchButton live={live} />
         </>
       )}
-      {q.tipo === "multipla" &&
-        (typeof text?.correct === "number" ? (
-          <p className="on-air">Risposta rivelata</p>
-        ) : (
-          <button
-            className={"btn " + (text ? "white" : "yellow")}
-            disabled={director.disabled}
-            onClick={() => director.showText(!!text)}
-          >
-            <Eye />
-            {text ? "Rivela risposta" : "Mostra ai giocatori"}
-          </button>
-        ))}
-      {q.tipo === "multipla" && !text && <LaunchButton live={live} />}
       {"immagine" in q && (
         <PictureControls
           live={live}
           file={director.pack!.images.get(q.immagine)!}
         />
+      )}
+      {director.revealed ? (
+        <p className="on-air" role="status">
+          Risposta rivelata
+        </p>
+      ) : (
+        (song || director.visible) && (
+          <>
+            <button
+              className="btn white"
+              disabled={director.disabled}
+              onClick={() => director.reveal()}
+            >
+              <Eye /> Rivela risposta
+            </button>
+            {(q.opera || (song && q.titolo)) && (
+              <p className="note">
+                I giocatori vedranno anche{" "}
+                {[
+                  song && q.titolo && "il titolo del brano",
+                  q.opera && "l’opera",
+                ]
+                  .filter(Boolean)
+                  .join(" e ")}
+                .
+              </p>
+            )}
+          </>
+        )
       )}
       {director.error && <p className="alert">{director.error}</p>}
       <FlagQuestion director={director} key={q.id} />
@@ -122,10 +150,10 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
           }}
         >
           <Check size={17} />
-          {song
-            ? "Segna usata"
-            : director.visible
-              ? "Termina domanda"
+          {director.visible
+            ? "Termina domanda"
+            : song
+              ? "Segna usata"
               : "Salta"}
         </button>
       </div>

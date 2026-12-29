@@ -38,9 +38,9 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 Apri [Editor domande](https://play.martigiochi.net/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
 
 1. Premi **Crea pacchetto** e dagli un nome oppure usa **Importa pacchetto** per aprire uno ZIP o un JSON esistente. Ogni importazione crea un nuovo progetto. Se alcune domande sono illeggibili, controlla il rapporto prima di importare quelle valide.
-2. Scegli **Nuova domanda**, tema e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. Opera e note sono riservate al conduttore.
+2. Scegli **Nuova domanda**, tema e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. L’opera e il titolo del brano compaiono solo quando riveli la risposta. Le note e il link restano privati.
 3. Per le immagini usa il selettore dei file, trascina una foto o incolla uno screenshot. Con **Importa immagini** scegli tema e tipo, poi aggiungi più foto insieme. Ogni immagine valida diventa una bozza. Aggiungi le risposte e regola i ritagli di **Chi è?**.
-4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio e l’immagine intera. **Salva e crea un’altra** conserva tema e tipo. Puoi cercare tra testi, risposte e note, filtrare per tema, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
+4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio, l’immagine intera e la risposta rivelata. **Salva e crea un’altra** conserva tema e tipo. Puoi cercare tra testi, risposte e note, filtrare per tema, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
 5. In **Bilanciamento** il conteggio considera solo le domande pronte. L’obiettivo iniziale è 5 per ogni combinazione. Puoi modificarlo per quel progetto. Seleziona una cella per filtrare l’elenco o aggiungere una domanda.
 6. Premi **Esporta ZIP**. Controlla la dimensione, le eventuali bozze escluse e i possibili doppioni. Puoi correggere le bozze oppure esportare solo le domande pronte. Trasferisci lo ZIP sul tablet e caricalo dalla stanza usando **Domande**.
 
@@ -61,10 +61,12 @@ Puoi ripetere l’operazione per combinare più pacchetti. Le copie sono indipen
 [Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per tema, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
 
 1. Imposta tema e tipo sopra il buzzer. **Estrai domanda** mostra il numero di domande disponibili e apre direttamente l’anteprima privata. Puoi anche usare **Domande** per cambiare combinazione. Il conduttore decide quando mostrare l’indizio ai giocatori.
-2. **Risposta Multipla** mostra al conduttore le quattro opzioni mescolate con quella corretta in verde. **Mostra ai giocatori** invia testo e opzioni nello stesso ordine. I giocatori si prenotano e rispondono a voce. A buzzer chiuso puoi premere **Rivela risposta**.
-3. **Canzoni** lascia titolo, link e soluzione sul tablet. Fai partire il brano dal tuo lettore o usa **Apri canzone** se hai inserito un link. Torna alla partita e premi **Segna usata** quando hai finito.
+2. **Risposta Multipla** mostra al conduttore le quattro opzioni mescolate con quella corretta in verde. **Mostra ai giocatori** invia testo e opzioni nello stesso ordine. I giocatori si prenotano e rispondono a voce. Quando riveli la risposta, l’opzione corretta si colora di verde.
+3. **Canzoni**. Fai partire il brano dal tuo lettore o usa **Apri canzone** se hai inserito un link. Quando torni alla partita puoi rivelare la risposta insieme al titolo del brano oppure chiudere con **Segna usata** senza mostrare nulla.
 4. **Dove siamo?** usa **Prepara immagine** per trasferire la foto. Attendi le conferme e premi **Mostra a tutti**. Puoi ritentare l’invio oppure procedere con **Mostra comunque** se manca qualcuno. I giocatori possono ingrandire la foto.
 5. **Chi è?** permette di spostare e ridimensionare il ritaglio con il dito. **Prepara dettaglio** invia solo il ritaglio. Mostralo per la manche da 2 punti. Se serve un secondo indizio, chiudi il buzzer, premi **Prepara intera**, mostrala e riapri per 1 punto.
+
+A buzzer chiuso, **Rivela risposta** mostra ai giocatori la soluzione e, se presente, l’opera. Il comando è facoltativo per tutti i tipi di quiz. Per **Chi è?** puoi usarlo già sul dettaglio e decidere separatamente se mostrare l’immagine intera.
 
 Apri e chiudi il buzzer quando vuoi. La domanda rimane sullo schermo per più aperture del buzzer. Assegna sempre i punti a mano. Una domanda mostrata o saltata esce dal mazzo. **Termina domanda** pulisce i telefoni. **Rimetti nel mazzo** la rende di nuovo disponibile. Da **Gestisci pacchetto** puoi ricominciare il mazzo, cambiarlo o rimuoverlo mantenendo i punti.
 
@@ -95,7 +97,7 @@ Scompatta lo ZIP di esempio per usare `quiz.json` come modello. Puoi anche impor
 
 Il gioco e l’editor leggono anche i pacchetti precedenti. L’editor aggiorna automaticamente il nome del campo e del tema quando esporti lo ZIP.
 
-Per ogni domanda scegli un `id` testuale univoco e un `tema` fra **Anime**, **Cultura Pop**, **Lungometraggi animati**, **Videogiochi**, **Serie TV**. Puoi aggiungere i testi privati `note` e `opera`.
+Per ogni domanda scegli un `id` testuale univoco e un `tema` fra **Anime**, **Cultura Pop**, **Lungometraggi animati**, **Videogiochi**, **Serie TV**. Puoi aggiungere `note` per il conduttore e `opera` da mostrare con la risposta.
 
 | `tipo` | Campi da inserire | Facoltativi |
 | --- | --- | --- |
@@ -163,6 +165,7 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Sessione | `src/session/` | `live.ts` coordina le connessioni, `host.ts` gestisce la stanza e `playerBuzzer.ts` conserva e invia i tocchi. Qui si trovano anche la replica, i salvataggi e gli eventi della pagina |
 | Rete | `src/network/` | PeerJS, messaggi, sincronizzazione degli orologi, accesso TURN e percorso ICE |
 | Domande | `src/quiz/` | Tipi, validazione condivisa, lettura ZIP, estrazione, ritaglio e trasferimento immagini |
+| Indizi e soluzioni | `src/quiz/slides.ts`, `src/ui/quiz/Slide.tsx` | Dati condivisi alla rivelazione e vista dei giocatori |
 | Temi | `src/quiz/themes.ts` | Elenco dei temi e compatibilità con pacchetti, salvataggi e dispositivi precedenti |
 | Gestione del mazzo | `src/quiz/director.ts`, `library.ts`, `draw.ts`, `flags.ts` | Anteprima, recupero del pacchetto, estrazione rapida e segnalazioni private |
 | Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |

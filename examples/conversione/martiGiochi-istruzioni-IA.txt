@@ -105,8 +105,10 @@ I temi ammessi sono esattamente
   "Serie TV"
 
 Per tema e tipo contano maiuscole, minuscole e spazi. Il tema è
-visibile ai giocatori. Opera e note sono riservate al conduttore durante il
-gioco. Chiunque riceva lo ZIP può leggerne tutto il contenuto, soluzioni incluse.
+visibile ai giocatori. Quando il conduttore preme «Rivela risposta», i giocatori
+vedono anche l’opera e, per le canzoni, il titolo del brano, se presenti.
+Le note e il link restano privati durante la partita. Chiunque riceva lo ZIP
+può leggerne tutto il contenuto, soluzioni incluse.
 
 4. Campi specifici di ciascun tipo
 
@@ -121,7 +123,7 @@ alla posizione, come «la A e la B». Non usare le chiavi opzioni o risposta.
 
 Canzoni  |  "tipo": "canzone"
   risposta   Obbligatoria. Ciò che il giocatore deve indovinare.
-  titolo     Facoltativo. Titolo del brano per il conduttore.
+  titolo     Facoltativo. Titolo del brano da mostrare con la risposta.
   url        Facoltativo. URL assoluto HTTPS valido, senza utente né password.
 Titolo e link possono essere presenti insieme o mancare entrambi. Se la prova
 è «indovina la serie», la risposta è la serie e il titolo è quello del brano.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Zap } from "lucide-react";
 import { prepare, type Question } from "../../quiz/model";
 import { renderImage } from "../../quiz/images";
+import { revealSlide } from "../../quiz/slides";
 import { PhonePicture, TextSlide } from "../../ui/quiz/Slide";
 import { Modal } from "../widgets";
 
@@ -9,10 +10,14 @@ function Picture({
   file,
   hint,
   crop,
+  answer,
+  opera,
 }: {
   file: Blob;
   hint: boolean;
   crop: ReturnType<typeof prepare>["crop"];
+  answer?: string;
+  opera?: string;
 }) {
   const [src, set] = useState("");
   const [failed, fail] = useState(false);
@@ -37,7 +42,7 @@ function Picture({
   return failed ? (
     <p role="alert">Impossibile preparare la foto.</p>
   ) : (
-    <PhonePicture src={src} hint={hint} />
+    <PhonePicture src={src} hint={hint} answer={answer} opera={opera} />
   );
 }
 export function Simulation({
@@ -52,29 +57,27 @@ export function Simulation({
   const [active] = useState(() => prepare(q));
   const [reveal, setReveal] = useState(false);
   const [hit, tap] = useState(false);
-  const hint = q.tipo === "personaggio" && !reveal;
+  const [hint, setHint] = useState(q.tipo === "personaggio");
+  const prompt =
+    q.tipo === "multipla"
+      ? { kind: "text" as const, question: q.domanda, options: active.options! }
+      : undefined;
+  const text = reveal ? revealSlide(q, prompt) : prompt;
   return (
     <Modal title="Anteprima giocatore" close={close}>
       {q.tipo === "canzone" && (
-        <p>La canzone resta sul dispositivo del conduttore.</p>
+        <p>Il conduttore gestisce l’ascolto. Il link resta privato.</p>
       )}
       <div className="playing ed-phone">
-        {q.tipo === "multipla" && (
-          <TextSlide
-            slide={{
-              kind: "text",
-              question: q.domanda,
-              options: active.options!,
-              correct: reveal ? active.options!.indexOf(q.corretta) : undefined,
-            }}
-          />
-        )}
+        {text?.kind === "text" && <TextSlide slide={text} />}
         {file && "immagine" in q && (
           <Picture
             key={String(hint)}
             file={file}
             crop={active.crop}
             hint={hint}
+            answer={reveal ? q.risposta : undefined}
+            opera={reveal ? q.opera : undefined}
           />
         )}
         <section className="card pad">
@@ -91,23 +94,26 @@ export function Simulation({
           </button>
         </section>
       </div>
-      {(q.tipo === "multipla" || q.tipo === "personaggio") && (
+      {q.tipo === "personaggio" && (
         <button
-          className="btn yellow"
+          className="btn white"
           onClick={() => {
-            setReveal(!reveal);
+            setHint(!hint);
             tap(false);
           }}
         >
-          {q.tipo === "multipla"
-            ? reveal
-              ? "Nascondi risposta"
-              : "Rivela risposta"
-            : hint
-              ? "Immagine intera · 1 pt"
-              : "Dettaglio · 2 pt"}
+          {hint ? "Immagine intera · 1 pt" : "Dettaglio · 2 pt"}
         </button>
       )}
+      <button
+        className="btn yellow"
+        onClick={() => {
+          setReveal(!reveal);
+          tap(false);
+        }}
+      >
+        {reveal ? "Nascondi risposta" : "Rivela risposta"}
+      </button>
     </Modal>
   );
 }

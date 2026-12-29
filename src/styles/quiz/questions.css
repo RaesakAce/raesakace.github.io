@@ -38,6 +38,16 @@
 .on-air {
   background: #d9f9e9;
 }
+.playing .solution {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.choices + .solution {
+  margin-top: 8px;
+}
+.phone-picture .solution {
+  margin-bottom: 8px;
+}
 .solution strong {
   font-size: 19px;
 }

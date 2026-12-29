@@ -117,6 +117,8 @@ test("Anteprima privata, soluzione su richiesta, punti manuali e mazzo senza rip
   assert.deepEqual(session.deck.used, []);
   const options = [...d.active.options];
   assert.deepEqual(options.slice().sort(), ["1", "2", "3", "5"]);
+  d.reveal();
+  assert.equal(sent.length, 0);
   d.showText();
   assert.deepEqual(sent[0].slide, {
     kind: "text",
@@ -129,12 +131,16 @@ test("Anteprima privata, soluzione su richiesta, punti manuali e mazzo senza rip
   );
   toggle(game);
   d.finish();
-  d.showText(true);
+  d.reveal();
   assert.equal(sent.length, 1);
   toggle(game);
-  d.showText(true);
+  d.reveal();
   assert.equal(game.slide.options[game.slide.correct], "2");
+  assert.equal(game.slide.opera, "Indizio");
+  assert.doesNotMatch(JSON.stringify(sent), /Privato|privata/);
   assert.deepEqual(game.slide.options, options);
+  d.reveal();
+  assert.equal(sent.length, 2);
   d.finish();
   assert.equal(game.slide, undefined);
   d.select("", "multipla");

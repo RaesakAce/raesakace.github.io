@@ -10,6 +10,7 @@ export class Launch {
     const { game, director, room, session, online, demo } = this.live;
     if (
       director.busy ||
+      director.revealed ||
       game.open ||
       (!online && !room.links.size) ||
       now() < game.closed + graceMs ||
@@ -44,7 +45,7 @@ export class Launch {
     }
     delete game.countdown;
     director.error = "";
-    if (director.current?.tipo === "multipla") director.showText(false, true);
+    if (director.current?.tipo === "multipla") director.showText(true);
     else director.showImage(true);
   }
   cancel() {

@@ -31,9 +31,16 @@ export type Frame = { key: string; phase: Phase };
 
 // Only slide data is replicated. File paths and even question IDs can give
 // the answer away, so image transfers use unrelated random identifiers.
-export type Slide =
-  | { kind: "text"; question: string; options: string[]; correct?: number }
-  | ({ kind: "image"; showAt: number } & Frame);
+export type Slide = { opera?: string } & (
+  | {
+      kind: "text";
+      question: string;
+      options: string[];
+      correct?: number;
+      songTitle?: string;
+    }
+  | ({ kind: "image"; showAt: number; answer?: string } & Frame)
+);
 export type Progress = {
   key: string;
   used: string[];

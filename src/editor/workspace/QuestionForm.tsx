@@ -149,24 +149,30 @@ export function QuestionForm({
                   <p className="alert">Inserisci un link HTTPS valido.</p>
                 ))}
               <div className="note">
-                Solo tu vedrai i dati della canzone. I giocatori useranno il
-                buzzer.
+                Il titolo appare con «Rivela risposta». Il link resta privato.
               </div>
             </>
           ) : (
             <PictureField draft={draft} patch={patch} />
           )}
-          {field("risposta", "Risposta corretta", "Solo per il conduttore")}
+          {field(
+            "risposta",
+            "Risposta corretta",
+            "Visibile con «Rivela risposta»",
+          )}
         </>
       )}
       <details className="private-notes">
         <summary>
-          Opera e note private{" "}
+          Opera e note del conduttore{" "}
           {Boolean(draft.opera || draft.note) && "· compilate"}
         </summary>
         {field("opera", "Opera di riferimento")}
+        <p className="note">
+          Con «Rivela risposta» mostri ai giocatori anche l’opera.
+        </p>
         <label>
-          Note per il conduttore
+          Note private per il conduttore
           <textarea
             maxLength={2000}
             rows={3}
