@@ -12,7 +12,7 @@ const { Director } = await source("src/quiz/director.ts");
 
 const multiple = {
   id: "privata-1",
-  categoria: "Serie TV",
+  tema: "Serie TV",
   tipo: "multipla",
   domanda: "Quale numero è pari?",
   corretta: "2",
@@ -22,7 +22,7 @@ const multiple = {
 };
 const song = {
   id: "privata-2",
-  categoria: "Cultura Pop",
+  tema: "Cultura Pop",
   tipo: "canzone",
   risposta: "Segreto",
   url: "https://example.org/",
@@ -36,7 +36,7 @@ const archive = (files) => new File([zipSync(files)], "test.zip");
 test("Importazione parziale, ID duplicati, opzioni, URL, ritagli e percorsi non validi", async () => {
   const picture = {
     id: "img",
-    categoria: "Videogiochi",
+    tema: "Videogiochi",
     tipo: "personaggio",
     immagine: "foto.png",
     risposta: "Risposta",

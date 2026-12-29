@@ -77,9 +77,9 @@ export function QuestionForm({
         </div>
       </div>
       <Selectors
-        category={draft.categoria}
+        category={draft.tema}
         kind={draft.tipo}
-        onCategory={(categoria) => patch({ categoria })}
+        onCategory={(tema) => patch({ tema })}
         onKind={(tipo) => patch({ tipo })}
       />
       {draft.tipo === "multipla" ? (

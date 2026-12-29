@@ -117,7 +117,7 @@ export function Workspace({
                 patch={drafts.patch}
                 remove={drafts.remove}
                 copy={() => append([{ ...draft, id: uid() }])}
-                again={() => append([blank(draft.categoria, draft.tipo)])}
+                again={() => append([blank(draft.tema, draft.tipo)])}
                 preview={() => show("preview")}
               />
             </>
@@ -158,7 +158,7 @@ export function Workspace({
           add={(rows) =>
             append(rows, {
               ...all,
-              category: rows[0].categoria,
+              category: rows[0].tema,
               kind: rows[0].tipo,
             })
           }

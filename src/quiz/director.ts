@@ -1,6 +1,7 @@
 import { keepAvailableType } from "./draw";
 import { typeName } from "./kinds";
 import { library } from "./library";
+import { parseQuestion } from "./validation";
 import { now, uid, record, toggle, type Session } from "../game";
 import type { HostRoom } from "../session/host";
 import {
@@ -77,7 +78,8 @@ export class Director {
         | Pack
         | undefined;
       if (!pack || this.stopped) throw Error();
-      this.pack = pack;
+      // Saved packs predate theme renames. Reuse the importer's normalization.
+      this.pack = { ...pack, domande: pack.domande.map(parseQuestion) };
       // A returning player may need both the visible hint and a staged image.
       if (this.visible?.kind === "image") await this.loadFrame(this.visible);
       if (this.active?.prepared) await this.loadFrame(this.active.prepared);
@@ -177,7 +179,7 @@ export class Director {
       if (category) this.game.category = category;
       else {
         delete this.game.category;
-        this.game.drawnCategory = q.categoria;
+        this.game.drawnCategory = q.tema;
       }
       if (this.game.quiz?.type !== type)
         this.game.quiz = {
@@ -185,7 +187,7 @@ export class Director {
           rolls: this.game.quiz?.rolls ?? 0,
           source: "deck",
         };
-      this.update("Estrazione · " + q.categoria + " · " + type);
+      this.update("Estrazione · " + q.tema + " · " + type);
     } else this.update(changed ? "Nuova domanda" : undefined);
   }
   extract(category: Category | "", kind: Kind | "") {

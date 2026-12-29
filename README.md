@@ -13,18 +13,18 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 1. Pubblica il contenuto di dist su GitHub Pages mantenendo index.html e assets nella stessa posizione relativa. In alternativa carica il solo `martiGiochi.html` rinominato index.html nella cartella pubblicata. Servono HTTPS e Internet. Un QR generato da un file locale non è condivisibile.
 2. Dal telefono del presentatore apri il sito e premi **Crea stanza**. Aspetta “Stanza attiva”. Tocca il codice per mostrare il QR o copiare il link. I giocatori possono anche inserire codice e nome dalla pagina iniziale.
 3. Controlla le connessioni con l’icona del segnale e fai un giro di prova. Tieni il telefono dell’admin in primo piano e, se possibile, in carica.
-4. Assegna il turno per permettere al giocatore di scegliere la categoria e lanciare i due dadi dal telefono. Puoi anche gestire tutto dal tablet. A buzzer chiuso tocca il nome della modalità o del tipo di quiz per sceglierli manualmente, oppure premi **Lancia** sul dado corrispondente. In cronologia trovi le scelte manuali e i tiri. Solo i tiri incrementano il contatore del dado.
+4. Assegna il turno per permettere al giocatore di scegliere il tema e lanciare i due dadi dal telefono. Puoi anche gestire tutto dal tablet. A buzzer chiuso tocca il nome della modalità o del tipo di quiz per sceglierli manualmente, oppure premi **Lancia** sul dado corrispondente. In cronologia trovi le scelte manuali e i tiri. Solo i tiri incrementano il contatore del dado.
 5. Leggi la domanda e premi **Apri buzzer**. Ogni telefono abilita il pulsante appena riceve l’apertura, anche durante la sincronizzazione. Ogni giocatore può prenotarsi una volta. **Chiudi buzzer** conserva la coda. Attendi mezzo secondo per i tocchi in transito. Se vedi **Tocchi in sincronizzazione**, attendi che compaiano in classifica prima di riaprire. Ogni riapertura azzera la coda e cancella anche i tocchi ancora in attesa.
 6. In **Coda** assegna **−1**, **+1** o **+2** a chi si è prenotato. In **Punti** puoi correggere il punteggio di qualsiasi giocatore, anche sotto zero. Usa **Annulla** entro cinque secondi o apri **Cronologia** e annulla una singola assegnazione tra gli ultimi 150 eventi. La correzione conserva le assegnazioni successive.
 
-### Turno, categoria e dadi
+### Turno, tema e dadi
 
 - Il turno è facoltativo. Usa le frecce per passare al giocatore precedente o successivo, anche a buzzer aperto. L’ordine è circolare. Tocca il nome o l’icona della lista per assegnare il turno a chi vuoi, saltare un giocatore o scegliere **Nessun turno attivo**. Il giocatore vede **È il tuo turno!**. Gli altri vedono il suo nome. Il microfono lo identifica anche in classifica.
 - In **Ordine di gioco** trascina le maniglie, usa le frecce verticali o premi **Mescola ordine**. Il giocatore di turno mantiene il turno. Chi si disconnette conserva la posizione e i nuovi arrivati si aggiungono in fondo. Il tablet conserva ordine e selezioni quando riprendi la stanza.
-- Chi è di turno può scegliere una delle categorie disponibili e premere **Lancia** per la modalità e il tipo di quiz. Può ripetere i tiri finché il conduttore non estrae una domanda, avvia il conto alla rovescia, apre il buzzer o cambia turno. La cronologia indica chi ha effettuato la scelta.
-- Il conduttore può sempre intervenire nella preparazione. Solo lui può scegliere manualmente la modalità e il tipo di quiz, estrarre la domanda o togliere il filtro di categoria. **Categoria casuale** ne sceglie una tra quelle disponibili. Rimane selezionata anche cambiando turno. **Nessuna categoria** toglie il filtro. Se il tipo corrente è disponibile nella nuova categoria resta selezionato.
-- Il dado **Modalità** ha tre facce Normale, una 1 v 1, una Jolly e una Tutti contro tutti. Il dado **Tipo di quiz** estrae con uguale probabilità fra i tipi disponibili nella categoria. Senza pacchetto ogni tipo ha il 25% di probabilità.
-- Le scelte sono visibili a tutti. Il dispositivo del conduttore esegue i tiri e verifica il turno e le categorie disponibili. Il turno e la modalità lasciano invariati la coda, l’assegnazione manuale dei punti e l’accesso al buzzer. La stessa domanda può comprendere più aperture del buzzer senza cambiare giocatore.
+- Chi è di turno può scegliere uno dei temi disponibili e premere **Lancia** per la modalità e il tipo di quiz. Può ripetere i tiri finché il conduttore non estrae una domanda, avvia il conto alla rovescia, apre il buzzer o cambia turno. La cronologia indica chi ha effettuato la scelta.
+- Il conduttore può sempre intervenire nella preparazione. Solo lui può scegliere manualmente la modalità e il tipo di quiz, estrarre la domanda o togliere il filtro con **Nessun tema**. **Tema casuale** sceglie uno dei temi disponibili. Il tema resta selezionato anche cambiando turno. Quando cambi tema, il tipo di quiz resta selezionato se ancora disponibile.
+- Il dado **Modalità** ha tre facce Normale, una 1 v 1, una Jolly e una Tutti contro tutti. Il dado **Tipo di quiz** estrae con uguale probabilità fra i tipi disponibili nel tema. Senza pacchetto ogni tipo ha il 25% di probabilità.
+- Le scelte sono visibili a tutti. Il dispositivo del conduttore esegue i tiri e verifica il turno e i temi disponibili. Il turno e la modalità lasciano invariati la coda, l’assegnazione manuale dei punti e l’accesso al buzzer. La stessa domanda può comprendere più aperture del buzzer senza cambiare giocatore.
 
 ### Condurre la manche
 
@@ -38,9 +38,9 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 Apri [Editor domande](https://play.martigiochi.net/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
 
 1. Premi **Crea pacchetto** e dagli un nome oppure usa **Importa pacchetto** per aprire uno ZIP o un JSON esistente. Ogni importazione crea un nuovo progetto. Se alcune domande sono illeggibili, controlla il rapporto prima di importare quelle valide.
-2. Scegli **Nuova domanda**, categoria e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. Opera e note sono riservate al conduttore.
-3. Per le immagini usa il selettore dei file, trascina una foto o incolla uno screenshot. Con **Importa immagini** scegli categoria e tipo, poi aggiungi più foto insieme. Ogni immagine valida diventa una bozza. Aggiungi le risposte e regola i ritagli di **Chi è?**.
-4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio e l’immagine intera. **Salva e crea un’altra** conserva categoria e tipo. Puoi cercare tra testi, risposte e note, filtrare per categoria, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
+2. Scegli **Nuova domanda**, tema e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. Opera e note sono riservate al conduttore.
+3. Per le immagini usa il selettore dei file, trascina una foto o incolla uno screenshot. Con **Importa immagini** scegli tema e tipo, poi aggiungi più foto insieme. Ogni immagine valida diventa una bozza. Aggiungi le risposte e regola i ritagli di **Chi è?**.
+4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio e l’immagine intera. **Salva e crea un’altra** conserva tema e tipo. Puoi cercare tra testi, risposte e note, filtrare per tema, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
 5. In **Bilanciamento** il conteggio considera solo le domande pronte. L’obiettivo iniziale è 5 per ogni combinazione. Puoi modificarlo per quel progetto. Seleziona una cella per filtrare l’elenco o aggiungere una domanda.
 6. Premi **Esporta ZIP**. Controlla la dimensione, le eventuali bozze escluse e i possibili doppioni. Puoi correggere le bozze oppure esportare solo le domande pronte. Trasferisci lo ZIP sul tablet e caricalo dalla stanza usando **Domande**.
 
@@ -51,16 +51,16 @@ Il salvataggio automatico usa IndexedDB nel browser in cui lavori. Attendi **Sal
 
 1. Apri o crea il pacchetto di destinazione. In **Elenco domande** premi **Importa domande**.
 2. Scegli un altro progetto salvato nel browser, anche se contiene bozze, oppure premi **Scegli ZIP o JSON**. L’editor legge il file senza aggiungere un progetto all’archivio e segnala le domande escluse.
-3. Cerca per testo o filtra per categoria e tipo. Spunta le singole domande o usa **Seleziona visibili**. Cambiando filtro conservi le scelte precedenti. Con **Solo selezionate** puoi rivederle tutte. Se ci sono possibili doppioni rispetto alla destinazione, puoi tenerli o deselezionarli in blocco.
+3. Cerca per testo o filtra per tema e tipo. Spunta le singole domande o usa **Seleziona visibili**. Cambiando filtro conservi le scelte precedenti. Con **Solo selezionate** puoi rivederle tutte. Se ci sono possibili doppioni rispetto alla destinazione, puoi tenerli o deselezionarli in blocco.
 4. Controlla la destinazione e premi **Importa**. Le copie vengono aggiunte in fondo, nell’ordine del pacchetto di origine, con immagini, ritagli e note. Puoi annullare l’intera importazione con **Annulla** prima di aggiungere, modificare o eliminare altre domande.
 
 Puoi ripetere l’operazione per combinare più pacchetti. Le copie sono indipendenti e rimangono disponibili anche se elimini il progetto di origine.
 
 ## Pacchetto di domande facoltativo
 
-[Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per categoria, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
+[Scarica la serata di prova](https://raw.githubusercontent.com/RaesakAce/raesakace.github.io/martigiochi/examples/serata-demo.zip) e tieni lo ZIP chiuso. Dal tablet, a buzzer chiuso, premi **Domande → Scegli ZIP o JSON**. Controlla il riepilogo e premi **Usa pacchetto**. La demo contiene 25 domande, cinque per tema, e 10 illustrazioni originali. I brani sono indicati per titolo, senza audio. Puoi provare l’importazione anche in solitaria.
 
-1. Imposta categoria e tipo sopra il buzzer. **Estrai domanda** mostra il numero di domande disponibili e apre direttamente l’anteprima privata. Puoi anche usare **Domande** per cambiare combinazione. Il conduttore decide quando mostrare l’indizio ai giocatori.
+1. Imposta tema e tipo sopra il buzzer. **Estrai domanda** mostra il numero di domande disponibili e apre direttamente l’anteprima privata. Puoi anche usare **Domande** per cambiare combinazione. Il conduttore decide quando mostrare l’indizio ai giocatori.
 2. **Risposta Multipla** mostra al conduttore le quattro opzioni mescolate con quella corretta in verde. **Mostra ai giocatori** invia testo e opzioni nello stesso ordine. I giocatori si prenotano e rispondono a voce. A buzzer chiuso puoi premere **Rivela risposta**.
 3. **Canzoni** lascia titolo, link e soluzione sul tablet. Fai partire il brano dal tuo lettore o usa **Apri canzone** se hai inserito un link. Torna alla partita e premi **Segna usata** quando hai finito.
 4. **Dove siamo?** usa **Prepara immagine** per trasferire la foto. Attendi le conferme e premi **Mostra a tutti**. Puoi ritentare l’invio oppure procedere con **Mostra comunque** se manca qualcuno. I giocatori possono ingrandire la foto.
@@ -70,7 +70,7 @@ Apri e chiudi il buzzer quando vuoi. La domanda rimane sullo schermo per più ap
 
 ### Estrarre e mostrare le domande
 
-- **Estrazione rapida** è disponibile sotto il pulsante Domande. **Prossima domanda** ripete la combinazione selezionata. **Stessa categoria** pesca un’altra domanda di quella categoria. **Rilancia tutto** tira entrambi i dadi e pesca una domanda nella categoria selezionata. Se togli il filtro, puoi ripetere la combinazione, la categoria o il tipo dell’ultima domanda, oppure scegliere **Casuale** per pescare dall’intero mazzo. La categoria estratta senza filtro è visibile per quella domanda soltanto.
+- **Estrazione rapida** è disponibile sotto il pulsante Domande. **Prossima domanda** ripete la combinazione selezionata. **Stesso tema** pesca un’altra domanda di quel tema. **Rilancia tutto** tira entrambi i dadi e pesca una domanda nel tema selezionato. Se togli il filtro, puoi ripetere la combinazione, il tema o il tipo dell’ultima domanda, oppure scegliere **Casuale** per pescare dall’intero mazzo. Il tema estratto senza filtro è visibile per quella domanda soltanto.
 - In **Domande → Mazzo** tocca un numero nella griglia per estrarre direttamente da quella combinazione. In **Usate** puoi cercare una singola domanda e rimetterla nel mazzo.
 - Per le multiple e le immagini, **Mostra e apri buzzer** invia l’indizio e l’apertura insieme per tutti. Il comando aspetta la fine della tolleranza sui tocchi, le sincronizzazioni in sospeso e, per le immagini, la preparazione e tutte le conferme. Puoi attivare un conto alla rovescia di tre secondi e annullarlo prima del via. Se durante il conto alla rovescia manca una conferma per l’immagine, l’avvio viene sospeso. I comandi separati rimangono disponibili.
 - Con **Segnala domanda** puoi salvare una nota privata facoltativa. Quando hai terminato la domanda, apri **Domande → Segnalate** per consultare le segnalazioni, scaricare l’elenco in testo o esportare uno ZIP da aprire nell’editor. Lo ZIP contiene solo le domande segnalate, le loro immagini e le note. Il pacchetto originale resta invariato. Le segnalazioni si conservano se ricominci il mazzo. Esportale prima di sostituire o rimuovere il pacchetto.
@@ -85,7 +85,7 @@ Scompatta lo ZIP di esempio per usare `quiz.json` come modello. Puoi anche impor
   "titolo": "Serata fra amici",
   "domande": [
     {
-      "id": "q1", "categoria": "Cultura Pop", "tipo": "multipla",
+      "id": "q1", "tema": "Cultura Pop", "tipo": "multipla",
       "domanda": "Quante corde ha di solito una chitarra classica?",
       "corretta": "6", "errate": ["4", "5", "7"]
     }
@@ -93,7 +93,9 @@ Scompatta lo ZIP di esempio per usare `quiz.json` come modello. Puoi anche impor
 }
 ```
 
-Per ogni domanda scegli un `id` testuale univoco e una `categoria` fra **Anime e Manga**, **Cultura Pop**, **Lungometraggi animati**, **Videogiochi**, **Serie TV**. Puoi aggiungere i testi privati `note` e `opera`.
+Il gioco e l’editor leggono anche i pacchetti precedenti. L’editor aggiorna automaticamente il nome del campo e del tema quando esporti lo ZIP.
+
+Per ogni domanda scegli un `id` testuale univoco e un `tema` fra **Anime**, **Cultura Pop**, **Lungometraggi animati**, **Videogiochi**, **Serie TV**. Puoi aggiungere i testi privati `note` e `opera`.
 
 | `tipo` | Campi da inserire | Facoltativi |
 | --- | --- | --- |
@@ -154,13 +156,14 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Area | File | Responsabilità |
 | --- | --- | --- |
 | Avvio e interfaccia | `src/main.tsx`, `src/ui/` | Navigazione, stanza, dadi, buzzer, classifica e stato rete |
-| Turni | `src/ui/turn/`, `src/session/turns.ts`, `src/session/turnSetup.ts` | Ordine privato del conduttore, indicazione del turno e verifica delle richieste di categoria e tiro |
-| Selezione della manche | `src/ui/setup/`, `src/ui/Dice.tsx`, `src/quiz/draw.ts` | Categoria, modalità, tipo di quiz, disponibilità e tiri dei dadi |
+| Turni | `src/ui/turn/`, `src/session/turns.ts`, `src/session/turnSetup.ts` | Ordine privato del conduttore, indicazione del turno e verifica delle richieste di tema e tiro |
+| Selezione della manche | `src/ui/setup/`, `src/ui/Dice.tsx`, `src/quiz/draw.ts` | Tema, modalità, tipo di quiz, disponibilità e tiri dei dadi |
 | Conduzione della manche | `src/ui/round/`, `src/session/timer.ts`, `src/session/launch.ts` | Comandi della coda, annullamento punti, timer e conto alla rovescia con apertura del buzzer |
 | Regole | `src/game.ts` | Stato della partita, turni, punteggi, coda e cronologia |
 | Sessione | `src/session/` | `live.ts` coordina le connessioni, `host.ts` gestisce la stanza e `playerBuzzer.ts` conserva e invia i tocchi. Qui si trovano anche la replica, i salvataggi e gli eventi della pagina |
 | Rete | `src/network/` | PeerJS, messaggi, sincronizzazione degli orologi, accesso TURN e percorso ICE |
 | Domande | `src/quiz/` | Tipi, validazione condivisa, lettura ZIP, estrazione, ritaglio e trasferimento immagini |
+| Temi | `src/quiz/themes.ts` | Elenco dei temi e compatibilità con pacchetti, salvataggi e dispositivi precedenti |
 | Gestione del mazzo | `src/quiz/director.ts`, `library.ts`, `draw.ts`, `flags.ts` | Anteprima, recupero del pacchetto, estrazione rapida e segnalazioni private |
 | Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |
 | Archivio dell’editor | `src/editor/`, `src/editor/data/` | Elenco progetti, bozze, verifica, salvataggio automatico ed esportazione ZIP |

@@ -1,4 +1,5 @@
-import { categories, kinds, type Question, type Crop } from "./model";
+import { kinds, type Question, type Crop } from "./model";
+import { readTheme } from "./themes";
 
 // Both hand-written files and editor drafts pass through this boundary.
 // Return only the fields belonging to the selected kind.
@@ -44,13 +45,12 @@ export function validateLink(url: string) {
 export function parseQuestion(row: Row): Question {
   check(row && typeof row === "object", "formato non valido");
   const id = requiredText(row.id, "ID");
-  const categoria = categories.find((c) => c === row.categoria);
+  const tema = readTheme(row);
   const tipo = kinds.find((k) => k === row.tipo);
-  check(categoria, "categoria sconosciuta");
   check(tipo, "tipo sconosciuto");
   const base = {
     id,
-    categoria,
+    tema,
     note: row.note ? requiredText(row.note, "note") : undefined,
     opera: row.opera ? requiredText(row.opera, "opera") : undefined,
   };

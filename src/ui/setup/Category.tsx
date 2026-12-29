@@ -14,7 +14,7 @@ import type { Live } from "../../session/live";
 import { chooseCategory, pool } from "../../quiz/draw";
 
 const icons = {
-  "Anime e Manga": BookOpen,
+  Anime: BookOpen,
   "Cultura Pop": Star,
   "Lungometraggi animati": Clapperboard,
   Videogiochi: Gamepad2,
@@ -26,7 +26,7 @@ export function CategoryName({ category }: { category?: Category }) {
   return (
     <span className="category-name" data-category={category}>
       <Icon size={20} />
-      {category || "Scegli categoria"}
+      {category || "Scegli tema"}
     </span>
   );
 }
@@ -45,18 +45,18 @@ export function CategoryButton({
   if (director.current)
     return (
       <div className="active-category">
-        <CategoryName category={director.current.categoria} />
+        <CategoryName category={director.current.tema} />
       </div>
     );
   return (
     <button
-      aria-label="Scegli categoria"
+      aria-label="Scegli tema"
       className="category-button"
       disabled={director.disabled}
       onClick={open}
     >
       <span className="grow">
-        {category && <small className="dice-label">Categoria</small>}
+        {category && <small className="dice-label">Tema</small>}
         <CategoryName category={category} />
       </span>
       {remaining !== undefined && (
@@ -115,10 +115,10 @@ export function CategoryChoices({
             disabled={remaining?.length === 0}
             onClick={() => select("random")}
           >
-            <Shuffle /> Categoria casuale
+            <Shuffle /> Tema casuale
           </button>
           <button onClick={() => select("")}>
-            <MinusCircle /> Nessuna categoria
+            <MinusCircle /> Nessun tema
           </button>
         </>
       )}

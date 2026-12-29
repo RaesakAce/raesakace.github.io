@@ -223,7 +223,7 @@ function Choice({
       <span className="grow">
         <strong>{label(draft)}</strong>
         <small>
-          {draft.categoria} · {typeName(draft.tipo)}
+          {draft.tema} · {typeName(draft.tipo)}
         </small>
         {draft.tipo === "multipla" && draft.options[draft.correct] && (
           <small>Corretta · {draft.options[draft.correct]}</small>

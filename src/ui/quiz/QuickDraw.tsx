@@ -15,7 +15,7 @@ export function QuickDraw({ live }: { live: Live }) {
   if (!scoped.length) return null;
   function shortcut(label: string, c: Category | "", k: Kind | "") {
     const count = remaining.filter(
-      (q) => (!c || q.categoria === c) && (!k || q.tipo === k),
+      (q) => (!c || q.tema === c) && (!k || q.tipo === k),
     ).length;
     return (
       <button
@@ -33,7 +33,7 @@ export function QuickDraw({ live }: { live: Live }) {
       </h3>
       {last && (
         <small>
-          Ultima · {last.categoria} · {typeName(last.tipo)}
+          Ultima · {last.tema} · {typeName(last.tipo)}
         </small>
       )}
       <div>
@@ -41,14 +41,14 @@ export function QuickDraw({ live }: { live: Live }) {
           <>
             {shortcut(
               "Prossima domanda",
-              category || last.categoria,
+              category || last.tema,
               category ? (selected ?? last.tipo) : last.tipo,
             )}
-            {!category && shortcut("Stessa categoria", last.categoria, "")}
+            {!category && shortcut("Stesso tema", last.tema, "")}
             {!category && shortcut("Stesso tipo", "", last.tipo)}
           </>
         )}
-        {shortcut(category ? "Stessa categoria" : "Casuale", category, "")}
+        {shortcut(category ? "Stesso tema" : "Casuale", category, "")}
       </div>
       <button
         className="reroll"

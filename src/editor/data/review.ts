@@ -9,11 +9,11 @@ export function inspect(
   draft: Draft,
 ): { q: Question; error?: never } | { error: string; q?: never } {
   try {
-    const { id, tipo, categoria } = draft;
+    const { id, tipo, tema } = draft;
     const base = {
       id,
       tipo,
-      categoria,
+      tema,
       opera: draft.opera.trim(),
       note: draft.note.trim(),
     };
@@ -74,7 +74,7 @@ export function review(rows: Draft[]) {
       return;
     }
     valid.push(q);
-    matrix[categories.indexOf(q.categoria)][kinds.indexOf(q.tipo)]++;
+    matrix[categories.indexOf(q.tema)][kinds.indexOf(q.tipo)]++;
     if ("immagine" in q) photos.set(q.immagine, draft.photo!.blob);
     const { subject, key } = duplicateKey(q);
     const first = seen.get(key);

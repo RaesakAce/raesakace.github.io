@@ -2,6 +2,7 @@ import type { Buzz, Game, Touch } from "../game";
 import type { Link } from "./peer";
 import type { Update } from "../session/replica";
 import type { Category } from "../quiz/model";
+import { wireTheme, wireThemes } from "../quiz/themes";
 
 export type TurnAction =
   | { action: "category"; category: Category }
@@ -47,7 +48,13 @@ export function send(
 ) {
   if (!link?.open) return;
   try {
-    link.send(message);
+    if (message.type === "game") {
+      link.send({ ...message, game: wireThemes(message.game) });
+    } else if (message.type === "update" && "state" in message) {
+      link.send({ ...message, state: wireThemes(message.state) });
+    } else if (message.type === "turn" && message.action === "category") {
+      link.send({ ...message, category: wireTheme(message.category) });
+    } else link.send(message);
   } catch {
     link.close();
   }

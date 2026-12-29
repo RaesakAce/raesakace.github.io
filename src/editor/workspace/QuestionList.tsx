@@ -92,7 +92,7 @@ export function QuestionList({
             <KindIcon kind={q.tipo} />
             <div className="grow">
               <b>{label(q)}</b>
-              <small>{q.categoria}</small>
+              <small>{q.tema}</small>
             </div>
             {errors.has(q.id) && <small className="draft-flag">Bozza</small>}
           </button>

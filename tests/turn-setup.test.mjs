@@ -75,7 +75,7 @@ test("Solo il canale di turno può scegliere. Scarta duplicati e comandi di turn
   assert.equal(game.rolls, 1);
 });
 
-test("Il mazzo limita categorie e tiri, blocca le scelte in anteprima e resta privato", async () => {
+test("Il mazzo limita temi e tiri, blocca le scelte in anteprima e resta privato", async () => {
   const { game, first, turn, room } = table();
   const d = room.director;
   turn(first.id);
@@ -87,13 +87,13 @@ test("Il mazzo limita categorie e tiri, blocca le scelte in anteprima e resta pr
       {
         id: "privata",
         tipo: "canzone",
-        categoria: "Serie TV",
+        tema: "Serie TV",
         risposta: "segreto",
       },
       {
         id: "altra",
         tipo: "luogo",
-        categoria: "Cultura Pop",
+        tema: "Cultura Pop",
         immagine: "foto.png",
         risposta: "luogo",
       },

@@ -46,9 +46,9 @@
       "pattern": "\\S",
       "description": "Massimo 2000 unità UTF-16 nell’app. Evita spazi esterni."
     },
-    "categoria": {
+    "tema": {
       "enum": [
-        "Anime e Manga",
+        "Anime",
         "Cultura Pop",
         "Lungometraggi animati",
         "Videogiochi",
@@ -99,7 +99,7 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "categoria",
+        "tema",
         "tipo",
         "domanda",
         "corretta",
@@ -109,8 +109,8 @@
         "id": {
           "$ref": "#/$defs/testo"
         },
-        "categoria": {
-          "$ref": "#/$defs/categoria"
+        "tema": {
+          "$ref": "#/$defs/tema"
         },
         "tipo": {
           "const": "multipla"
@@ -144,7 +144,7 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "categoria",
+        "tema",
         "tipo",
         "risposta"
       ],
@@ -152,8 +152,8 @@
         "id": {
           "$ref": "#/$defs/testo"
         },
-        "categoria": {
-          "$ref": "#/$defs/categoria"
+        "tema": {
+          "$ref": "#/$defs/tema"
         },
         "tipo": {
           "const": "canzone"
@@ -183,7 +183,7 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "categoria",
+        "tema",
         "tipo",
         "risposta",
         "immagine"
@@ -192,8 +192,8 @@
         "id": {
           "$ref": "#/$defs/testo"
         },
-        "categoria": {
-          "$ref": "#/$defs/categoria"
+        "tema": {
+          "$ref": "#/$defs/tema"
         },
         "tipo": {
           "const": "luogo"
@@ -217,7 +217,7 @@
       "additionalProperties": false,
       "required": [
         "id",
-        "categoria",
+        "tema",
         "tipo",
         "risposta",
         "immagine"
@@ -226,8 +226,8 @@
         "id": {
           "$ref": "#/$defs/testo"
         },
-        "categoria": {
-          "$ref": "#/$defs/categoria"
+        "tema": {
+          "$ref": "#/$defs/tema"
         },
         "tipo": {
           "const": "personaggio"

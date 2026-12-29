@@ -13,20 +13,20 @@ const sample = [
   {
     id: "privata",
     tipo: "canzone",
-    categoria: "Serie TV",
+    tema: "Serie TV",
     risposta: "segreto",
     note: "privato",
   },
   {
     id: "altra",
     tipo: "canzone",
-    categoria: "Cultura Pop",
+    tema: "Cultura Pop",
     risposta: "risposta",
   },
   {
     id: "luogo",
     tipo: "luogo",
-    categoria: "Videogiochi",
+    tema: "Videogiochi",
     risposta: "luogo",
     immagine: "foto.png",
   },
@@ -97,7 +97,7 @@ test("Cambio di turno durante una prenotazione, senza modifiche alla coda o alla
   chooseKind(g, "luogo", sample);
   assert.deepEqual(g, before);
 });
-test("Scelte manuali e casuali, cambio categoria e combinazioni esaurite", () => {
+test("Scelte manuali e casuali, cambio tema e combinazioni esaurite", () => {
   const g = create("demo").game;
   chooseMode(g, "Jolly");
   chooseKind(g, "canzone");
@@ -132,7 +132,7 @@ test("Scelte manuali e casuali, cambio categoria e combinazioni esaurite", () =>
   chooseCategory(g, sample, "");
   assert.equal(g.category, undefined);
 });
-test("La matrice aggiorna i selettori. La categoria temporanea non condiziona l’estrazione successiva", async () => {
+test("La matrice aggiorna i selettori. Il tema temporaneo non condiziona l’estrazione successiva", async () => {
   const s = create("demo"),
     g = s.game;
   const noop = () => {};

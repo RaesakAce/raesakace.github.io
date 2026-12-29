@@ -1,7 +1,12 @@
 import { openDB, type DBSchema } from "idb";
+import { readTheme } from "../../quiz/themes";
 import type { Project, Draft, Photo } from "./project";
 
-type RecordRow = Omit<Draft, "photo"> & { photo?: string };
+type RecordRow = Omit<Draft, "photo" | "tema"> & {
+  photo?: string;
+  tema?: string;
+  categoria?: string;
+};
 type Stored = Omit<Project, "rows"> & { rows: RecordRow[] };
 interface Archive extends DBSchema {
   projects: { key: string; value: Stored };
@@ -52,8 +57,9 @@ export async function loadProject(id: string): Promise<Project> {
   const files = new Map(photos.map((f) => [f.key, f]));
   return {
     ...project,
-    rows: project.rows.map((r) => ({
+    rows: project.rows.map(({ categoria, ...r }) => ({
       ...r,
+      tema: readTheme({ tema: r.tema, categoria }),
       photo: r.photo ? files.get(r.photo) : undefined,
     })),
   };

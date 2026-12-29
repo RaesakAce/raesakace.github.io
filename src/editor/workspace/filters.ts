@@ -19,7 +19,7 @@ export function matches(
   errors: Map<string, string>,
 ) {
   return (
-    (!filter.category || draft.categoria === filter.category) &&
+    (!filter.category || draft.tema === filter.category) &&
     (!filter.kind || draft.tipo === filter.kind) &&
     (!filter.drafts || errors.has(draft.id)) &&
     (!filter.search.trim() ||

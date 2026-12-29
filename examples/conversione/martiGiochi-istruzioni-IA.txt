@@ -24,12 +24,12 @@ illustra il formato e va escluso dalla mia partita.
 
 • Individua le domande anche in elenchi, tabelle, screenshot o testo libero.
   Mantieni l’ordine, il significato, i nomi propri e le risposte originali.
-  Usa anche le intestazioni di sezione per ricavare categoria e tipo.
+  Usa anche le intestazioni di sezione per ricavare tema e tipo.
 • Se la soluzione è indicata da una lettera, un asterisco o una formattazione,
   ricava il testo corrispondente e togli il segno che rivela la soluzione.
   Se l’indicazione è ambigua, chiedimi conferma.
 • Puoi generare gli ID e usare «Serata quiz» se manca il titolo del pacchetto.
-  Non inventare domande, alternative, categorie dubbie, soluzioni, collegamenti
+  Non inventare domande, alternative, temi dubbi, soluzioni, collegamenti
   o immagini. Non trasformare una domanda aperta in una multipla senza permesso.
   Conserva le domande simili e segnalami i possibili doppioni.
 • Usa solo immagini fornite e abbinale quando la corrispondenza è chiara.
@@ -44,7 +44,7 @@ illustra il formato e va escluso dalla mia partita.
   Se non puoi generare allegati, restituisci il JSON completo da salvare e
   l’elenco esatto dei file da includere, con i relativi percorsi.
 • Prima della consegna rileggi lo ZIP prodotto e verifica le regole sotto.
-  Riporta quante domande hai trovato, quante hai incluso per tipo e categoria
+  Riporta quante domande hai trovato, quante hai incluso per tipo e tema
   e quante sono da completare. Il totale deve tornare. Distingui i controlli
   effettuati da quelli rimasti da fare. Tieni il resoconto fuori dallo ZIP.
   Se ti ho fornito quiz.schema.json, usalo per controllare la struttura di
@@ -78,7 +78,7 @@ Il file contiene un oggetto con tre campi obbligatori.
   version   Numero intero 1, senza virgolette.
   titolo    Testo con il nome del pacchetto.
   domande   Elenco di 1–1000 oggetti domanda. I quattro tipi si possono
-            combinare liberamente. Nessuna quota minima per categoria.
+            combinare liberamente. Nessuna quota minima per tema.
 
 Scrivi tutti i testi come stringhe, anche le risposte numeriche come "4".
 Ogni testo deve avere contenuto dopo la rimozione degli spazi esterni e
@@ -89,22 +89,22 @@ L’app ignora i campi estranei e può perderli alla successiva esportazione.
 3. Campi comuni a tutte le domande
 
   id         Obbligatorio. Testo univoco nell’intero pacchetto, anche fra
-             categorie o tipi diversi. Esempi validi sono "q001" e "q002".
+             temi o tipi diversi. Esempi validi sono "q001" e "q002".
              L’app confronta gli ID dopo aver tolto gli spazi esterni e
              distingue le maiuscole.
-  categoria  Obbligatoria. Copia esattamente una delle cinque voci sotto.
+  tema       Obbligatorio. Copia esattamente una delle cinque voci sotto.
   tipo       Obbligatorio. Usa una delle quattro chiavi minuscole sotto.
   opera      Facoltativo. Titolo dell’opera di riferimento.
   note       Facoltativo. Indicazioni per il conduttore.
 
-Le categorie ammesse sono esattamente
-  "Anime e Manga"
+I temi ammessi sono esattamente
+  "Anime"
   "Cultura Pop"
   "Lungometraggi animati"
   "Videogiochi"
   "Serie TV"
 
-Per categoria e tipo contano maiuscole, minuscole e spazi. La categoria è
+Per tema e tipo contano maiuscole, minuscole e spazi. Il tema è
 visibile ai giocatori. Opera e note sono riservate al conduttore durante il
 gioco. Chiunque riceva lo ZIP può leggerne tutto il contenuto, soluzioni incluse.
 
@@ -195,7 +195,7 @@ ESEMPIO COMPLETO DI quiz.json
   "domande": [
     {
       "id": "q001",
-      "categoria": "Videogiochi",
+      "tema": "Videogiochi",
       "tipo": "multipla",
       "domanda": "Quanti quadratini compongono ciascun pezzo classico di Tetris?",
       "corretta": "4",
@@ -207,7 +207,7 @@ ESEMPIO COMPLETO DI quiz.json
     },
     {
       "id": "q002",
-      "categoria": "Serie TV",
+      "tema": "Serie TV",
       "tipo": "canzone",
       "titolo": "I’ll Be There for You",
       "risposta": "Friends",
@@ -215,7 +215,7 @@ ESEMPIO COMPLETO DI quiz.json
     },
     {
       "id": "q003",
-      "categoria": "Anime e Manga",
+      "tema": "Anime",
       "tipo": "luogo",
       "risposta": "Monte Fuji",
       "opera": "Laid-Back Camp",
@@ -223,7 +223,7 @@ ESEMPIO COMPLETO DI quiz.json
     },
     {
       "id": "q004",
-      "categoria": "Cultura Pop",
+      "tema": "Cultura Pop",
       "tipo": "personaggio",
       "risposta": "Cleopatra",
       "opera": "Storia e cultura pop",

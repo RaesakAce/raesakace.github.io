@@ -8,16 +8,14 @@ export function pool(
   remaining: Question[] | undefined,
   category?: Category | "",
 ) {
-  return category
-    ? remaining?.filter((q) => q.categoria === category)
-    : remaining;
+  return category ? remaining?.filter((q) => q.tema === category) : remaining;
 }
 export function availableKinds(questions?: Question[]) {
   return kinds.filter((k) => !questions || questions.some((q) => q.tipo === k));
 }
 export function availableCategories(remaining?: Question[]) {
   return categories.filter(
-    (c) => !remaining || remaining.some((q) => q.categoria === c),
+    (c) => !remaining || remaining.some((q) => q.tema === c),
   );
 }
 export function chooseCategory(
@@ -36,12 +34,12 @@ export function chooseCategory(
   if (category) game.category = category;
   else delete game.category;
   const kept = keepAvailableType(game, remaining);
-  const label = choice === "random" ? "Categoria casuale" : "Categoria";
+  const label = choice === "random" ? "Tema casuale" : "Tema";
   record(
     game,
     label +
       " · " +
-      (category || "Nessuna") +
+      (category || "Nessuno") +
       (kept ? "" : " · Seleziona un nuovo tipo"),
   );
 }

@@ -42,7 +42,7 @@
   width: 28px;
   height: 28px;
 }
-.category-name[data-category="Anime e Manga"] svg {
+.category-name[data-category="Anime"] svg {
   background: #ffbfce;
 }
 .category-name[data-category="Cultura Pop"] svg {

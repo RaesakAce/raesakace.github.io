@@ -114,7 +114,7 @@ export function Dice({
           <span>
             {count ? "Estrai domanda" : "Tipo esaurito"}
             <small>
-              {game.category || "Tutte le categorie"} · {game.quiz!.type} ·{" "}
+              {game.category || "Tutti i temi"} · {game.quiz!.type} ·{" "}
               {count === 1 ? "1 disponibile" : count + " disponibili"}
             </small>
           </span>

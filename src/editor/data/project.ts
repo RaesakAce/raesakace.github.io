@@ -14,7 +14,7 @@ export type Photo = { key: string; name: string; blob: Blob };
 // the current type can enter quiz.json, through the game's own parser.
 export type Draft = {
   id: string;
-  categoria: Category;
+  tema: Category;
   tipo: Kind;
   note: string;
   opera: string;
@@ -36,12 +36,12 @@ export type Project = {
 };
 
 export function blank(
-  categoria: Category = categories[0],
+  tema: Category = categories[0],
   tipo: Kind = "multipla",
 ): Draft {
   return {
     id: uid(),
-    categoria,
+    tema,
     tipo,
     note: "",
     opera: "",
@@ -64,7 +64,7 @@ export function fromPack(pack: Pack) {
   return createProject(
     pack.titolo,
     pack.domande.map((q) => {
-      const draft = blank(q.categoria, q.tipo);
+      const draft = blank(q.tema, q.tipo);
       draft.id = q.id;
       draft.note = q.note ?? "";
       draft.opera = q.opera ?? "";

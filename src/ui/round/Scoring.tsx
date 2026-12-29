@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Undo2 } from "lucide-react";
 import { clock, now, pass, score, undoScore, type Player } from "../../game";
 import type { Live } from "../../session/live";
+import { historyLabel } from "../../quiz/themes";
 
 export function QueueActions({ live, player }: { live: Live; player: Player }) {
   const passed = live.game.passed?.includes(player.id);
@@ -84,7 +85,7 @@ export function EventList({ live }: { live: Live }) {
       {history.map((e, i) => (
         <div className="event" key={e.id ?? i}>
           <small>{clock(e.at)}</small>
-          {e.text}
+          {historyLabel(e.text)}
           {e.points &&
             e.id &&
             (reversed.has(e.id) ? (

@@ -42,7 +42,7 @@ function tap(game, id, t = now()) {
 const q = {
   id: "privata",
   tipo: "multipla",
-  categoria: "Serie TV",
+  tema: "Serie TV",
   domanda: "Pari?",
   corretta: "2",
   errate: ["1", "3", "5"],
@@ -188,7 +188,7 @@ test("Conto alla rovescia annullabile. Ricontrolla le conferme dell’immagine a
       {
         id: "foto",
         tipo: "luogo",
-        categoria: "Serie TV",
+        tema: "Serie TV",
         risposta: "segreto",
         immagine: "foto.jpg",
       },

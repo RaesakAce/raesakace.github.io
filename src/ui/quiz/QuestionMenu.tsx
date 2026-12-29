@@ -20,9 +20,7 @@ export function QuestionMenu({ live, close }: Props) {
   const [choice, setKind] = useState<Kind>();
   const die = live.game.quiz?.type;
 
-  const matches = remaining.filter(
-    (q) => !category || q.categoria === category,
-  );
+  const matches = remaining.filter((q) => !category || q.tema === category);
   const selected = die && kindForRoll(die);
   const kind =
     choice ??
@@ -74,11 +72,11 @@ export function QuestionMenu({ live, close }: Props) {
                   </button>
                 ))}
               </div>
-              <h3>Categoria</h3>
+              <h3>Tema</h3>
               <div className="categories">
                 {(["", ...categories] as const).map((c) => {
                   const n = c
-                    ? remaining.filter((q) => q.categoria === c).length
+                    ? remaining.filter((q) => q.tema === c).length
                     : remaining.length;
                   return (
                     <button
@@ -90,14 +88,13 @@ export function QuestionMenu({ live, close }: Props) {
                         if (
                           choice &&
                           !remaining.some(
-                            (q) =>
-                              (!c || q.categoria === c) && q.tipo === choice,
+                            (q) => (!c || q.tema === c) && q.tipo === choice,
                           )
                         )
                           setKind(undefined);
                       }}
                     >
-                      {c || "Categoria casuale"}
+                      {c || "Tema casuale"}
                       <b>{n}</b>
                     </button>
                   );

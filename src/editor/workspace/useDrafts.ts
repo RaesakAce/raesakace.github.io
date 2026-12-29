@@ -30,7 +30,7 @@ export function useDrafts(
   const draft = rows[index];
   const { category, kind } = filter;
   const visible = rows.filter((q) => matches(q, filter, errors));
-  const baseCategory = category || draft?.categoria || categories[0],
+  const baseCategory = category || draft?.tema || categories[0],
     baseKind = kind || draft?.tipo || "multipla";
   function pick(id: string | undefined, edit = true) {
     setSelected(id);

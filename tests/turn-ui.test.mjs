@@ -31,7 +31,7 @@ try {
   await host.click("Sposta su Anna");
   await host.click("Dai il turno a Irene");
   await host.click("Turno successivo");
-  await host.click("Scegli categoria");
+  await host.click("Scegli tema");
   await host.click("Serie TV");
   await host.click("Scegli modalità");
   await host.click("1 v 1");
@@ -61,13 +61,18 @@ try {
   assert.equal(session(host).turnOrder.length, 3);
   assert.equal(session(anna).turnOrder, undefined);
   assert.deepEqual(guests.map(controls), [0, 0, 3]);
-  await anna.click("Scegli categoria");
+  await anna.click("Scegli tema");
   assert.equal(anna.doc.querySelectorAll(".choice-menu button").length, 5);
-  await anna.click("Videogiochi");
+  assert.doesNotMatch(anna.text(), /Categoria|Anime e Manga/);
+  await anna.click("Anime");
   await waitFor(
-    () => guests.every((g) => g.text().includes("Videogiochi")),
-    "Categoria del giocatore visibile a tutti",
+    () =>
+      [host, ...guests].every(
+        (g) => g.doc.querySelector(".category-name")?.textContent === "Anime",
+      ),
+    "Tema del giocatore visibile a tutti",
   );
+  assert.equal(session(host).game.history[0].text, "Tema · Anime · Anna");
   network.deliver = (_, m) => (m.type === "turn" ? [1, 120] : [1]);
   await anna.click("Lancia modalità");
   await waitFor(() => session(anna).game.rolls === 1, "Tiro modalità");
@@ -87,17 +92,17 @@ try {
       game.history.slice(0, 3).every((e) => e.text.endsWith(" · Anna")),
     );
   }
-  await anna.click("Scegli categoria");
+  await anna.click("Scegli tema");
   await host.click("Turno successivo");
   await waitFor(
     () => !anna.doc.querySelector(".modal") && controls(dario) === 3,
     "Il menu si chiude quando cambia il turno",
   );
   await host.click("Turno precedente");
-  await host.click("Scegli categoria");
+  await host.click("Scegli tema");
   await host.click("Serie TV");
   await waitFor(() => controls(anna) === 3, "Restituzione turno");
-  await anna.click("Scegli categoria");
+  await anna.click("Scegli tema");
   network.deliver = (_, m) => (m.type === "pong" ? [] : [1]);
   irene.win.dispatchEvent(new irene.win.Event("online"));
   await host.click("Apri buzzer");

@@ -2,6 +2,7 @@ import { roll, type Game } from "../game";
 import type { TurnRequest } from "../network/protocol";
 import type { Director } from "../quiz/director";
 import { availableCategories, chooseCategory, rollType } from "../quiz/draw";
+import { themeName } from "../quiz/themes";
 
 function canSetUp(game: Game, director: Director) {
   return (
@@ -51,10 +52,12 @@ export function applyTurnRequest(
     return false;
   const remaining = director.pack ? director.remaining : undefined;
   switch (request.action) {
-    case "category":
-      if (!game.turnCategories?.includes(request.category)) return false;
-      chooseCategory(game, remaining, request.category);
+    case "category": {
+      const theme = themeName(request.category);
+      if (!theme || !game.turnCategories?.includes(theme)) return false;
+      chooseCategory(game, remaining, theme);
       break;
+    }
     case "mode":
       roll(game);
       break;

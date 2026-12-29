@@ -1,6 +1,7 @@
 import { Launch } from "./launch";
 import { watchPage } from "./pageEvents";
 import { Inbox } from "../quiz/media";
+import { restoreThemes } from "../quiz/themes";
 import { now, toggle, type Game, type Session } from "../game";
 import { Relay } from "../network/relay";
 import {
@@ -43,6 +44,7 @@ export class Live {
     readonly session: Session,
     readonly draw: () => void,
   ) {
+    restoreThemes(session.game);
     const persistNow = () => this.persist(true);
     this.buzzer = new PlayerBuzzer(session, persistNow, draw);
     this.room = new HostRoom(session, persistNow, draw);
@@ -244,6 +246,7 @@ export class Live {
   }
 
   private apply(game: Game, host: Link, at: number) {
+    restoreThemes(game);
     this.turnPendingUntil = 0;
     // Reconcile against the old round before installing the new snapshot.
     this.buzzer.reconcile(game);

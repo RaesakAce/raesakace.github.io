@@ -76,12 +76,12 @@ export function Selectors({
   return (
     <div className="ed-pair">
       <label>
-        {filter ? "Filtra categoria" : "Categoria"}
+        {filter ? "Filtra per tema" : "Tema"}
         <select
           value={category}
           onChange={(e) => onCategory(e.target.value as Category)}
         >
-          {filter && <option value="">Tutte le categorie</option>}
+          {filter && <option value="">Tutti i temi</option>}
           {categories.map((c) => (
             <option key={c}>{c}</option>
           ))}

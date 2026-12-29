@@ -8,6 +8,7 @@ export function ImportPack({ live, back }: { live: Live; back: () => void }) {
   const [result, setResult] = useState<Awaited<ReturnType<typeof readPack>>>();
   const [reading, setReading] = useState("");
   const [error, setError] = useState("");
+  const themeCount = new Set(result?.pack.domande.map((q) => q.tema)).size;
   async function open(file: File) {
     setReading("Apertura pacchetto…");
     setError("");
@@ -54,8 +55,7 @@ export function ImportPack({ live, back }: { live: Live; back: () => void }) {
               {result.pack.images.size} immagini
             </div>
             <div>
-              {new Set(result.pack.domande.map((q) => q.categoria)).size}{" "}
-              categorie ·{" "}
+              {themeCount === 1 ? "1 tema" : themeCount + " temi"} ·{" "}
               {
                 result.pack.domande.filter((q) => q.tipo === "canzone" && q.url)
                   .length

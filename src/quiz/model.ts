@@ -1,20 +1,14 @@
 import type { Kind } from "./kinds";
+import type { Category } from "./themes";
 export { kinds, type Kind } from "./kinds";
+export { categories, type Category } from "./themes";
 import { random } from "../game";
 
 export const maxQuestions = 1000;
-export const categories = [
-  "Anime e Manga",
-  "Cultura Pop",
-  "Lungometraggi animati",
-  "Videogiochi",
-  "Serie TV",
-] as const;
-export type Category = (typeof categories)[number];
 export type Crop = { x: number; y: number; larghezza: number; altezza: number };
 export type Question = {
   id: string;
-  categoria: Category;
+  tema: Category;
   note?: string;
   opera?: string;
 } & (
@@ -63,8 +57,7 @@ export function pick(
   kind: Kind | "",
 ) {
   const pool = questions.filter(
-    (q) =>
-      (!kind || q.tipo === kind) && (!category || category === q.categoria),
+    (q) => (!kind || q.tipo === kind) && (!category || category === q.tema),
   );
   return pool.length ? pool[random(pool.length)] : undefined;
 }

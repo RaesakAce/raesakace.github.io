@@ -33,7 +33,7 @@ function Matrix({ director, close }: Props) {
             <b>{c}</b>
             {kinds.map((k) => {
               const count = remaining.filter(
-                (q) => q.tipo === k && q.categoria === c,
+                (q) => q.tipo === k && q.tema === c,
               ).length;
               return (
                 <button
@@ -76,7 +76,7 @@ export function DeckOverview({
       const q = byId.get(f.id);
       return (
         q &&
-        [q.categoria, typeName(q.tipo), subject(q), q.opera, f.note]
+        [q.tema, typeName(q.tipo), subject(q), q.opera, f.note]
           .join(" ")
           .toLowerCase()
           .includes(search.trim().toLowerCase())
@@ -109,7 +109,7 @@ export function DeckOverview({
             return (
               <div key={f.id} className="deck-row">
                 <small>
-                  {q.categoria} · {typeName(q.tipo)}
+                  {q.tema} · {typeName(q.tipo)}
                 </small>
                 <strong>{subject(q)}</strong>
                 {f.note && <p>{f.note}</p>}

@@ -54,7 +54,7 @@ export function Balance({
       <table className="ed-matrix">
         <thead>
           <tr>
-            <th>Categoria</th>
+            <th>Tema</th>
             {kinds.map((k) => (
               <th key={k}>
                 <KindIcon kind={k} />

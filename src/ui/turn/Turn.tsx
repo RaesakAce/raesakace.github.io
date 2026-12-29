@@ -86,7 +86,7 @@ export function GuestContext({
       {turnChoices ? (
         <button
           className="turn-category"
-          aria-label="Scegli categoria"
+          aria-label="Scegli tema"
           disabled={live.turnPending || !turnChoices.length}
           onClick={choose}
         >
@@ -94,12 +94,12 @@ export function GuestContext({
             <>
               <CategoryName category={category} />
               {category && !turnChoices.includes(category) && (
-                <small>Esaurita</small>
+                <small>Esaurito</small>
               )}
               <ChevronDown size={20} />
             </>
           ) : (
-            "Categorie esaurite"
+            "Temi esauriti"
           )}
         </button>
       ) : (

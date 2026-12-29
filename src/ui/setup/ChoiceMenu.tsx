@@ -11,7 +11,7 @@ export type Choice = "category" | "mode" | "kind";
 export const labels = {
   mode: "Modalità",
   kind: "Tipo di quiz",
-  category: "Categoria",
+  category: "Tema",
 };
 export function ChoiceMenu({
   live,
