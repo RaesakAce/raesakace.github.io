@@ -38,7 +38,7 @@ Dopo la build, apri `martiGiochi.html` in un browser e premi **Prova in solitari
 Apri [Editor domande](https://play.martigiochi.net/#editor) dalla schermata iniziale. Puoi preparare la serata senza creare una stanza.
 
 1. Premi **Crea pacchetto** e dagli un nome oppure usa **Importa pacchetto** per aprire uno ZIP o un JSON esistente. Ogni importazione crea un nuovo progetto. Se alcune domande sono illeggibili, controlla il rapporto prima di importare quelle valide.
-2. Scegli **Nuova domanda**, tema e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il link HTTPS. L’opera e il titolo del brano compaiono solo quando riveli la risposta. Le note e il link restano privati.
+2. Scegli **Nuova domanda**, tema e tipo. Per le multiple indica la risposta corretta con il selettore accanto alla lettera. Per le canzoni puoi provare il lettore con un link HTTPS a un video di YouTube o YouTube Music. L’opera e il titolo del brano compaiono solo quando riveli la risposta. Le note e il link restano privati.
 3. Per le immagini usa il selettore dei file, trascina una foto o incolla uno screenshot. Con **Importa immagini** scegli tema e tipo, poi aggiungi più foto insieme. Ogni immagine valida diventa una bozza. Aggiungi le risposte e regola i ritagli di **Chi è?**.
 4. In **Anteprima giocatore** verifica le opzioni mescolate, il dettaglio, l’immagine intera e la risposta rivelata. **Salva e crea un’altra** conserva tema e tipo. Puoi cercare tra testi, risposte e note, filtrare per tema, tipo o bozze, duplicare una domanda e annullare l’ultima eliminazione.
 5. In **Bilanciamento** il conteggio considera solo le domande pronte. L’obiettivo iniziale è 5 per ogni combinazione. Puoi modificarlo per quel progetto. Seleziona una cella per filtrare l’elenco o aggiungere una domanda.
@@ -62,11 +62,11 @@ Puoi ripetere l’operazione per combinare più pacchetti. Le copie sono indipen
 
 1. Imposta tema e tipo sopra il buzzer. **Estrai domanda** mostra il numero di domande disponibili e apre direttamente l’anteprima privata. Puoi anche usare **Domande** per cambiare combinazione. Il conduttore decide quando mostrare l’indizio ai giocatori.
 2. **Risposta Multipla** mostra al conduttore le quattro opzioni mescolate con quella corretta in verde. **Mostra ai giocatori** invia testo e opzioni nello stesso ordine. I giocatori si prenotano e rispondono a voce. Quando riveli la risposta, l’opzione corretta si colora di verde.
-3. **Canzoni**. Fai partire il brano dal tuo lettore o usa **Apri canzone** se hai inserito un link. Quando torni alla partita puoi rivelare la risposta insieme al titolo del brano oppure chiudere con **Segna usata** senza mostrare nulla.
+3. Per **Canzoni** con un link a un video di YouTube o YouTube Music, premi **Apri lettore** e poi Play. Il video si carica solo sul dispositivo del conduttore. Puoi usare il buzzer senza uscire dalla pagina. Se il video non consente la riproduzione integrata, usa **Apri su YouTube**. Gli altri link si aprono in una nuova scheda. Puoi rivelare la risposta insieme al titolo del brano oppure chiudere con **Segna usata** senza mostrare nulla.
 4. **Dove siamo?** usa **Prepara immagine** per trasferire la foto. Attendi le conferme e premi **Mostra a tutti**. Puoi ritentare l’invio oppure procedere con **Mostra comunque** se manca qualcuno. I giocatori possono ingrandire la foto.
 5. **Chi è?** permette di spostare e ridimensionare il ritaglio con il dito. **Prepara dettaglio** invia solo il ritaglio. Mostralo per la manche da 2 punti. Se serve un secondo indizio, chiudi il buzzer, premi **Prepara intera**, mostrala e riapri per 1 punto.
 
-A buzzer chiuso, **Rivela risposta** mostra ai giocatori la soluzione e, se presente, l’opera. Il comando è facoltativo per tutti i tipi di quiz. Per **Chi è?** puoi usarlo già sul dettaglio e decidere separatamente se mostrare l’immagine intera.
+A buzzer chiuso, **Rivela risposta** mostra ai giocatori la soluzione e, se presente, l’opera. Il comando è facoltativo per tutti i tipi di quiz. Per **Chi è?**, se stai mostrando il dettaglio, la rivelazione mostra automaticamente anche la foto intera senza aprire un altro turno o cambiare i punti.
 
 Apri e chiudi il buzzer quando vuoi. La domanda rimane sullo schermo per più aperture del buzzer. Assegna sempre i punti a mano. Una domanda mostrata o saltata esce dal mazzo. **Termina domanda** pulisce i telefoni. **Rimetti nel mazzo** la rende di nuovo disponibile. Da **Gestisci pacchetto** puoi ricominciare il mazzo, cambiarlo o rimuoverlo mantenendo i punti.
 
@@ -168,6 +168,7 @@ Con Node.js 26 LTS (con nvm, esegui `nvm install` nella cartella del progetto), 
 | Indizi e soluzioni | `src/quiz/slides.ts`, `src/ui/quiz/Slide.tsx` | Dati condivisi alla rivelazione e vista dei giocatori |
 | Temi | `src/quiz/themes.ts` | Elenco dei temi e compatibilità con pacchetti, salvataggi e dispositivi precedenti |
 | Gestione del mazzo | `src/quiz/director.ts`, `library.ts`, `draw.ts`, `flags.ts` | Anteprima, recupero del pacchetto, estrazione rapida e segnalazioni private |
+| Lettore del conduttore | `src/quiz/youtube.ts`, `src/ui/quiz/SongPlayer.tsx` | Riconoscimento dei link video e lettore condiviso tra partita ed editor |
 | Schermate del quiz | `src/ui/quiz/` | Importazione, comandi del conduttore, ritaglio e contenuti visibili sul telefono |
 | Archivio dell’editor | `src/editor/`, `src/editor/data/` | Elenco progetti, bozze, verifica, salvataggio automatico ed esportazione ZIP |
 | Modifica | `src/editor/workspace/`, `src/editor/images/` | Selezione, filtri, moduli, annullamento e acquisizione di foto singole o in blocco |

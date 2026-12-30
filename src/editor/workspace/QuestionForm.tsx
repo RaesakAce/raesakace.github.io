@@ -1,4 +1,5 @@
-import { Check, Copy, ExternalLink, Eye, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, Eye, Plus, Trash2 } from "lucide-react";
+import { SongPlayer } from "../../ui/quiz/SongPlayer";
 import { validateLink } from "../../quiz/validation";
 import type { Draft } from "../data/project";
 import { inspect } from "../data/review";
@@ -137,14 +138,7 @@ export function QuestionForm({
               {field("url", "Link · facoltativo", "https://…")}
               {draft.url.trim() &&
                 (linkOk(draft.url.trim()) ? (
-                  <a
-                    className="ed-link"
-                    href={draft.url.trim()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink size={17} /> Prova link
-                  </a>
+                  <SongPlayer key={draft.url.trim()} url={draft.url.trim()} />
                 ) : (
                   <p className="alert">Inserisci un link HTTPS valido.</p>
                 ))}

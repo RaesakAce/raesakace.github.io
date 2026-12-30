@@ -1,0 +1,29 @@
+.song-player {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+}
+.song-player iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: none;
+  background: #171522;
+}
+.song-player button,
+.song-player a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  min-height: 44px;
+  text-underline-offset: 3px;
+}
+.song-player .btn {
+  text-decoration: none;
+}

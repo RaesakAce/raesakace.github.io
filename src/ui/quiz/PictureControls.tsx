@@ -46,11 +46,13 @@ export function PictureControls({ live, file }: { live: Live; file: Blob }) {
       )}
       {visible && (
         <p className="on-air">
-          {visible.phase === "crop"
-            ? "Dettaglio in gioco · 2 punti"
-            : active.crop
-              ? "Immagine intera in gioco · 1 punto"
-              : "Immagine in gioco"}
+          {director.revealed && visible.phase === "full"
+            ? "Immagine intera mostrata"
+            : visible.phase === "crop"
+              ? "Dettaglio in gioco · 2 punti"
+              : active.crop
+                ? "Immagine intera in gioco · 1 punto"
+                : "Immagine in gioco"}
         </p>
       )}
       {readyKey && players.length > 0 && (

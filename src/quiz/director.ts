@@ -229,10 +229,28 @@ export class Director {
     toggle(this.game);
     this.room.publish();
   }
-  reveal() {
+  async reveal() {
     const q = this.current;
     if (this.stopped || this.disabled || !q || this.revealed) return;
-    const slide = revealSlide(q, this.visible);
+    let clue = this.visible;
+    if (
+      q.tipo === "personaggio" &&
+      clue?.kind === "image" &&
+      clue.phase === "crop"
+    ) {
+      if (this.active?.prepared?.phase !== "full") await this.preload("full");
+      // The host can reopen the buzzer while the image is being encoded.
+      // Publish the full frame and the answer in a single revision.
+      if (
+        this.stopped ||
+        this.disabled ||
+        this.active?.prepared?.phase !== "full"
+      )
+        return;
+      clue = this.takeFrame(now());
+      if (!clue) return;
+    }
+    const slide = revealSlide(q, clue);
     if (!slide) return;
     this.game.slide = slide;
     this.markUsed();
@@ -290,25 +308,26 @@ export class Director {
       if (!this.stopped) this.draw();
     }
   }
-  showImage(open = false) {
+  private takeFrame(showAt: number) {
     const frame = this.active?.prepared;
-    if (this.disabled || !frame || !this.room.media.has(frame.key)) return;
+    if (!frame || !this.room.media.has(frame.key)) return;
+    delete this.active!.prepared;
+    this.room.media.keep([frame.key]);
+    return { kind: "image" as const, ...frame, showAt };
+  }
+  showImage(open = false) {
+    if (this.disabled) return;
     // Schedule against host time, using a bounded lead for slower peers.
     const rtts = Array.from(this.room.stats.values(), (v) => v.rtt ?? 0);
     const lead =
       open || this.session.role === "demo"
         ? 0
         : Math.min(1800, Math.max(500, ...rtts.map((r) => r + 150)));
-    // Switching from the detail to the full picture keeps any answer
-    // already shared with the players.
-    this.game.slide = {
-      ...(this.visible?.kind === "image" ? this.visible : {}),
-      kind: "image",
-      ...frame,
-      showAt: now() + lead,
-    };
-    delete this.active!.prepared;
-    this.room.media.keep([frame.key]);
+    const frame = this.takeFrame(now() + lead);
+    if (!frame) return;
+    // A resumed session from an older version may have revealed the crop.
+    this.game.slide =
+      this.visible?.kind === "image" ? { ...this.visible, ...frame } : frame;
     this.markUsed();
     this.present(
       frame.phase === "crop" ? "Dettaglio mostrato" : "Immagine mostrata",

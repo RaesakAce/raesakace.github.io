@@ -88,6 +88,7 @@ function ImageSlide({
   const src = current && live.images.get(current.key);
   return (
     <PhonePicture
+      key={current?.key}
       src={src}
       hint={current?.phase === "crop"}
       waiting={!!current}

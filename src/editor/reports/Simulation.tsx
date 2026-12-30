@@ -57,7 +57,8 @@ export function Simulation({
   const [active] = useState(() => prepare(q));
   const [reveal, setReveal] = useState(false);
   const [hit, tap] = useState(false);
-  const [hint, setHint] = useState(q.tipo === "personaggio");
+  const [detail, setDetail] = useState(q.tipo === "personaggio");
+  const hint = detail && !reveal;
   const prompt =
     q.tipo === "multipla"
       ? { kind: "text" as const, question: q.domanda, options: active.options! }
@@ -94,11 +95,11 @@ export function Simulation({
           </button>
         </section>
       </div>
-      {q.tipo === "personaggio" && (
+      {q.tipo === "personaggio" && !reveal && (
         <button
           className="btn white"
           onClick={() => {
-            setHint(!hint);
+            setDetail(!detail);
             tap(false);
           }}
         >

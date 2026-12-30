@@ -1,4 +1,5 @@
-import { BookOpen, Check, ExternalLink, Eye } from "lucide-react";
+import { BookOpen, Check, Eye } from "lucide-react";
+import { SongPlayer } from "./SongPlayer";
 import { LaunchButton } from "../round/Launch";
 import { QuickDraw } from "./QuickDraw";
 import { FlagQuestion } from "./Flags";
@@ -41,6 +42,15 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
     );
   const active = director.active!;
   const song = q.tipo === "canzone";
+  const revealExtras = [
+    song && q.titolo && "il titolo del brano",
+    director.visible?.kind === "image" &&
+      director.visible.phase === "crop" &&
+      "l’immagine intera",
+    q.opera && "l’opera",
+  ]
+    .filter(Boolean)
+    .join(" e ");
   return (
     <section className="card question">
       <div className="dice-label">
@@ -75,16 +85,7 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
           <b>Nota privata</b> · {q.note}
         </p>
       )}
-      {song && q.url && (
-        <a
-          href={q.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn yellow"
-        >
-          <ExternalLink /> Apri canzone
-        </a>
-      )}
+      {song && q.url && <SongPlayer key={"song-" + q.id} url={q.url} />}
       {q.tipo === "multipla" && !director.visible && (
         <>
           <button
@@ -113,21 +114,12 @@ export function QuestionCard({ live, menu }: { live: Live; menu: () => void }) {
             <button
               className="btn white"
               disabled={director.disabled}
-              onClick={() => director.reveal()}
+              onClick={() => void director.reveal()}
             >
               <Eye /> Rivela risposta
             </button>
-            {(q.opera || (song && q.titolo)) && (
-              <p className="note">
-                I giocatori vedranno anche{" "}
-                {[
-                  song && q.titolo && "il titolo del brano",
-                  q.opera && "l’opera",
-                ]
-                  .filter(Boolean)
-                  .join(" e ")}
-                .
-              </p>
+            {revealExtras && (
+              <p className="note">I giocatori vedranno anche {revealExtras}.</p>
             )}
           </>
         )
