@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verifica:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,7 +35,7 @@ jobs:
   pubblica:
     needs: verifica
     if: github.ref == 'refs/heads/martigiochi' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Pubblica martiGiochi')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     concurrency: martigiochi-pages
     permissions:
       contents: read
